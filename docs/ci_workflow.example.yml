@@ -1,0 +1,43 @@
+name: CinemaCore CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  hygiene-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml pydantic==2.10.6 numpy scipy soundfile opencv-python-headless pillow psutil
+
+      - name: Run Release Hygiene Gate
+        run: python tools/audit_release_hygiene.py
+
+      - name: Run 10-Case Hardware Adapter Tests
+        run: python -m unittest tests/test_hardware_adaptation.py -v
+
+      - name: Run Gate1 & Industrial Offline CI Tests
+        run: python -m unittest tests/test_gate1_unit.py tests/test_industrial_ci.py -v
+
+      - name: Run Pinned Runtime & Manifest Dry-Run Smoke Check
+        run: |
+          python tools/setup_runtime.py --dry-run
+          python tools/download_models.py --dry-run
+          python adapter/cinemacore_adapter.py --skip-network --json compat_report.json || test -f compat_report.json
+          rm -f compat_report.json

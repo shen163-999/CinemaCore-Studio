@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CinemaCore Studio v1.3</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #151922;
+    --surface-2: #1b202c;
+    --surface-3: #222838;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #eef1f7;
+    --text-2: #a5b0c4;
+    --text-3: #6e7a90;
+    --accent: #4d6bfe;
+    --accent-hover: #617dff;
+    --accent-soft: rgba(77, 107, 254, 0.14);
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom subtle scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+  /* Slim DeepSeek-inspired Top Navigation Bar */
+  header {
+    height: 54px;
+    padding: 0 18px;
+    background: rgba(21, 25, 34, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: linear-gradient(135deg, #4d6bfe 0%, #7b93ff 100%);
+    display: grid; place-items: center;
+    box-shadow: 0 2px 10px rgba(77, 107, 254, 0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--text);
+  }
+  .ver-tag {
+    font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+  }
+
+  .top-controls { display: flex; align-items: center; gap: 10px; }
+
+  /* Segmented 3-Strategy Pill */
+  .seg-wrap {
+    display: inline-flex; align-items: center; padding: 3px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border); gap: 2px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-2);
+    padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .seg-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .seg-btn.active {
+    background: var(--accent); color: #fff; font-weight: 600;
+    box-shadow: 0 1px 6px rgba(77, 107, 254, 0.4);
+  }
+
+  /* Compact Inline Hardware Capsule */
+  .telemetry {
+    display: flex; align-items: center; gap: 12px;
+    padding: 5px 12px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-3);
+  }
+  .telemetry span b { color: var(--text); font-weight: 500; margin-left: 3px; }
+  .t-sep { width: 1px; height: 12px; background: var(--border); }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+
+  /* Minimalist Buttons */
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all .15s ease;
+  }
+  button:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+  }
+  button.ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-2);
+    padding: 6px 9px;
+  }
+  button.ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  button.danger {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.28);
+    color: #fca5a5;
+  }
+  button.danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  /* Two-Column Calm Studio Workspace */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    gap: 16px;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title { font-size: 13.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .panel-body { padding: 16px; overflow-y: auto; flex: 1; }
+
+  /* DeepSeek-Style Floating Composer Box */
+  .composer {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 12px 14px 10px;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .composer:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.16);
+  }
+  .composer-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    padding: 2px 0 8px;
+  }
+  .composer-input::placeholder { color: var(--text-3); }
+  .composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+  .composer-hint { font-size: 11.5px; color: var(--text-3); }
+  .director-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #9cb4ff;
+    line-height: 1.5;
+    min-height: 0;
+  }
+
+  /* Clean Form Controls */
+  .field-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text-2); margin: 14px 0 6px; font-weight: 500;
+  }
+  textarea, input[type="text"], input[type="number"], input.std-input, select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s ease;
+  }
+  textarea { resize: vertical; min-height: 94px; line-height: 1.55; }
+  textarea:focus, input.std-input:focus, input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip-btn {
+    font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+    background: var(--bg); color: var(--text-2); border: 1px solid var(--border);
+  }
+  .chip-btn:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+
+  .notice-warn, .notice-ok {
+    margin-top: 8px; padding: 8px 11px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5;
+  }
+  .notice-warn { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.32); color: #fcd34d; }
+  .notice-ok { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.28); color: #86efac; }
+
+  /* Clean Collapsible Accordions (DeepSeek-calm default density) */
+  details.accordion {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  details.accordion summary {
+    padding: 10px 13px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    user-select: none;
+  }
+  details.accordion summary::-webkit-details-marker { display: none; }
+  details.accordion summary:hover { background: rgba(255,255,255,0.02); }
+  .acc-body {
+    padding: 12px 13px 13px;
+    border-top: 1px solid var(--border);
+  }
+
+  .weights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .w-ctrl { display: flex; flex-direction: column; gap: 4px; }
+  .w-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-2); }
+  .w-val {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px; padding: 1px 6px; border-radius: 5px;
+    background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+  }
+  .w-val.tuned {
+    background: var(--accent-soft); color: #9cb4ff; border-color: rgba(77, 107, 254, 0.45); font-weight: 600;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 1px 0; }
+  .w-footer {
+    grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;
+    padding-top: 8px; margin-top: 2px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-3);
+  }
+
+  .ff-row { display: flex; gap: 6px; align-items: center; }
+  .ff-preview {
+    margin-top: 8px; display: none; align-items: center; gap: 10px; padding: 7px 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 12px; color: var(--text-2);
+  }
+  .ff-preview img { width: 56px; height: 32px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); }
+
+  .route-banner {
+    margin-top: 12px; padding: 8px 11px; border-radius: var(--radius-sm);
+    font-size: 12px; color: var(--text-2);
+    background: var(--accent-soft); border: 1px solid rgba(77, 107, 254, 0.25);
+  }
+
+  .cta-bar {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 8px;
+  }
+  .cta-bar button.primary { flex: 1; padding: 9px 14px; font-size: 13.5px; border-radius: 10px; }
+
+  /* Right Stage: Theater + Gallery + Collapsible Console */
+  .right-wrap { display: flex; flex-direction: column; gap: 12px; height: 100%; overflow: hidden; }
+  .stage-grid {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: 1fr 290px; gap: 12px; overflow: hidden;
+  }
+  .player-card {
+    background: #080a0f;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .player-card video { width: 100%; flex: 1; background: #000; object-fit: contain; min-height: 0; }
+  .qc-strip {
+    padding: 9px 12px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .badge { padding: 2px 8px; border-radius: 999px; font-weight: 500; font-size: 11px; }
+  .b-pass { background: rgba(34,197,94,.14); color: #86efac; border: 1px solid rgba(34,197,94,.32); }
+  .b-warn { background: rgba(245,158,11,.14); color: #fcd34d; border: 1px solid rgba(245,158,11,.32); }
+  .b-fail { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.38); }
+  .b-info { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); }
+  .b-teal { background: var(--accent-soft); color: #9cb4ff; border: 1px solid rgba(77,107,254,.36); }
+
+  .gallery-col {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .gallery-head {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .gallery-list {
+    flex: 1; overflow-y: auto; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .g-item {
+    padding: 9px 10px; border-radius: 9px;
+    border: 1px solid transparent;
+    background: var(--surface);
+    cursor: pointer; transition: all .14s ease;
+  }
+  .g-item:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .g-item.active { background: var(--accent-soft); border-color: rgba(77, 107, 254, 0.45); }
+  .g-title {
+    font-size: 12px; font-weight: 500; word-break: break-all;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .g-del {
+    padding: 1px 6px; font-size: 11px; border-radius: 5px; flex-shrink: 0;
+    background: transparent; border: 1px solid transparent; color: var(--text-3);
+  }
+  .g-del:hover { background: rgba(239,68,68,.18); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+  .g-meta { font-size: 11px; color: var(--text-3); margin-top: 4px; display: flex; justify-content: space-between; align-items: center; }
+
+  .log-card {
+    height: 150px;
+    flex-shrink: 0;
+    background: #0a0c12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .log-head {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-3);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .log-box {
+    flex: 1;
+    padding: 8px 12px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    overflow-y: auto;
+    color: #9ba8bf;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  dialog {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 14px; max-width: 780px; width: 92%; max-height: 82vh; padding: 0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+  .dlg-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+  }
+  .dlg-body {
+    padding: 18px; overflow-y: auto; max-height: 68vh; white-space: pre-wrap;
+    font-size: 13px; line-height: 1.65; color: var(--text-2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-mark" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+    </div>
+    <h1>CinemaCore Studio</h1>
+    <span class="ver-tag">v1.3 · W4A8</span>
+  </div>
+
+  <div class="top-controls">
+    <!-- Hidden select synced with segmented buttons for full API compatibility -->
+    <select id="strategy-select" onchange="switchStrategy()" style="display:none;">
+      <option value="quality">quality</option>
+      <option value="balanced" selected>balanced</option>
+      <option value="speed">speed</option>
+    </select>
+    <div class="seg-wrap" title="实时切换画质优先 / 均衡默认 / 速度优先">
+      <button type="button" class="seg-btn" id="seg-quality" onclick="pickStrategy('quality')">画质</button>
+      <button type="button" class="seg-btn active" id="seg-balanced" onclick="pickStrategy('balanced')">均衡</button>
+      <button type="button" class="seg-btn" id="seg-speed" onclick="pickStrategy('speed')">速度</button>
+    </div>
+
+    <div class="telemetry">
+      <span>档位<b id="hw-tier">--</b></span>
+      <div class="t-sep"></div>
+      <span>GPU<b id="hw-gpu">--</b></span>
+      <div class="t-sep"></div>
+      <span>显存<b id="hw-vram">--</b></span>
+      <div class="t-sep"></div>
+      <span>内存<b id="hw-ram">--</b></span>
+      <div class="t-sep"></div>
+      <span>导演<b id="hw-dir">待命</b></span>
+    </div>
+
+    <div class="top-actions">
+      <button class="ghost" onclick="openGuide()">手册</button>
+      <button class="ghost" onclick="releaseVram()">释放显存</button>
+      <button class="ghost" onclick="openFolder()">成片目录</button>
+      <button class="danger" onclick="shutdownStudio()" style="padding:5px 10px;font-size:12px;">退出</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Left: Clean Composer & Controls -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">导演创作台</span>
+      <span id="job-pill" class="badge b-info">空闲待命</span>
+    </div>
+
+    <div class="panel-body">
+      <!-- DeepSeek-style Chinese Idea Composer -->
+      <div class="composer">
+        <input id="zh-idea" class="composer-input" placeholder="用一句中文描述你想拍的画面、情绪、对白或胶片质感..." onkeydown="if(event.key==='Enter') expandWithDirector();" />
+        <div class="composer-foot">
+          <span class="composer-hint">本地隔离 AI 导演 (:8089) · 扩写英文实拍词并联动局部权重</span>
+          <button id="btn-expand" class="primary" onclick="expandWithDirector()" style="padding:5px 13px;font-size:12px;border-radius:8px;">AI 导演编排</button>
+        </div>
+      </div>
+      <div id="director-note" class="director-note"></div>
+
+      <div class="field-label">
+        <span>画面与对白提示词</span>
+        <span style="color:var(--text-3);font-weight:400;">支持双引号英语对白</span>
+      </div>
+      <textarea id="prompt" placeholder="Describe subject, framing, lighting physics, action, and quoted English dialogue..."></textarea>
+
+      <div class="chip-row">
+        <button class="chip-btn" onclick="injectPreset('daylight')">+ 2.5:1 窗光</button>
+        <button class="chip-btn" onclick="injectPreset('night')">+ 夜间实景光</button>
+        <button class="chip-btn" onclick="injectPreset('matte')">+ 雾面肌理</button>
+        <button class="chip-btn" onclick="injectPreset('headroom')">+ 头顶余量</button>
+        <button class="chip-btn" onclick="checkPrompt()">物理体检</button>
+      </div>
+      <div id="prompt-audit"></div>
+
+      <div class="grid2" style="margin-top:12px;">
+        <div>
+          <div class="field-label" style="margin-top:0;"><span>时长</span></div>
+          <select id="duration" onchange="updateRouteBanner()">
+            <option value="5.0" selected>5.0s（单窗原生）</option>
+            <option value="8.0">8.0s（单窗原生）</option>
+            <option value="10.0">10.0s（单窗上限）</option>
+            <option value="14.0">14.0s（25f 长镜）</option>
+            <option value="20.0">20.0s（25f 长镜）</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label" style="margin-top:0;"><span>交付规格 (16:9)</span></div>
+          <select id="delivery">
+            <option value="720p_16x9" selected>720p 16:9 · 极速推荐</option>
+            <option value="1080p_16x9">1080p 16:9 · 快速</option>
+            <option value="1080p_flashvsr">1080p FlashVSR 1.5× 超分</option>
+            <option value="2k_flashvsr">2K FlashVSR 2.0× 超分</option>
+            <option value="native_704p">原生 1280×704</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:10px;">
+        <div>
+          <div class="field-label" style="margin-top:0;"><span>光影氛围</span></div>
+          <select id="lighting">
+            <option value="daylight" selected>自然日光窗光</option>
+            <option value="indoor_warm">室内暖灯实景</option>
+            <option value="neon_night">雨夜霓虹街灯</option>
+            <option value="low_light">蓝调黄昏低光</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label" style="margin-top:0;"><span>广电响度</span></div>
+          <select id="loudness">
+            <option value="dialogue" selected>对白标准 (-16 LUFS)</option>
+            <option value="ambient">氛围电影 (-22 LUFS)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Collapsible Advanced Shot & First-Frame Panel -->
+      <details class="accordion">
+        <summary>
+          <span>镜头元数据与首帧图生视频</span>
+          <span class="badge b-info">可选</span>
+        </summary>
+        <div class="acc-body">
+          <div class="grid2">
+            <div>
+              <div class="field-label" style="margin-top:0;"><span>镜头标题</span></div>
+              <input id="title" class="std-input" value="cinema_shot" placeholder="例如: cafe_dialogue" />
+            </div>
+            <div>
+              <div class="field-label" style="margin-top:0;"><span>随机种子 (-1 随机)</span></div>
+              <input id="seed" type="number" value="-1" />
+            </div>
+          </div>
+
+          <div class="field-label"><span>镜头类型与运镜</span></div>
+          <select id="shot_mode">
+            <option value="acting|static" selected>真人对白 / 演技（固定机位）</option>
+            <option value="portrait|static">特写人像（固定机位）</option>
+            <option value="long_take|tracking">行走 / 拉远跟拍（移动机位）</option>
+            <option value="establishing|static">大场景 / 空镜</option>
+            <option value="tactile|static">材质物理特写（倒水 / 微距）</option>
+          </select>
+
+          <div class="field-label"><span>首帧锚定图（留空为纯文生视频）</span></div>
+          <div class="ff-row">
+            <input id="first_frame" class="std-input" placeholder="留空或点击右侧上传图片" />
+            <input id="ff-file" type="file" accept=".png,.jpg,.jpeg,.webp" style="display:none;" onchange="uploadFirstFrame(this)" />
+            <button type="button" onclick="document.getElementById('ff-file').click()" style="white-space:nowrap;">上传</button>
+            <button type="button" class="ghost" onclick="clearFirstFrame()" style="padding:6px 8px;">清空</button>
+          </div>
+          <div id="ff-preview" class="ff-preview">
+            <img id="ff-img" src="" alt="首帧预览" />
+            <span id="ff-name">已加载首帧图</span>
+          </div>
+        </div>
+      </details>
+
+      <!-- Collapsible Local Detail Weight Modulation Panel -->
+      <details id="weights-panel" class="accordion">
+        <summary>
+          <span>局部细节权重调制（0 LoRA 安全有界）</span>
+          <span id="w-summary-badge" class="badge b-info">纯净默认</span>
+        </summary>
+        <div class="acc-body">
+          <div class="weights-grid">
+            <div class="w-ctrl">
+              <div class="w-row"><span>末层注意力权重</span><span id="v-text-amp" class="w-val">1.00</span></div>
+              <input id="w-text-amp" type="range" min="0.90" max="1.15" step="0.01" value="1.00" oninput="refreshWeightUI()" />
+            </div>
+            <div class="w-ctrl">
+              <div class="w-row"><span>空间中心聚焦</span><span id="v-text-focus" class="w-val">0.00</span></div>
+              <input id="w-text-focus" type="range" min="0.00" max="0.25" step="0.01" value="0.00" oninput="refreshWeightUI()" />
+            </div>
+
+            <div class="w-ctrl">
+              <div class="w-row"><span>作用层范围</span><span id="v-text-blocks" class="w-val">36-47</span></div>
+              <select id="w-text-blocks" onchange="refreshWeightUI()" style="padding:5px 8px;font-size:12px;">
+                <option value="36-47" selected>36-47（末层高频）</option>
+                <option value="30-47">30-47（中后段语义）</option>
+              </select>
+            </div>
+            <div class="w-ctrl">
+              <div class="w-row"><span>Stage-2 精修步数</span><span id="v-s2-steps" class="w-val">3 步</span></div>
+              <select id="w-s2-steps" onchange="refreshWeightUI()" style="padding:5px 8px;font-size:12px;">
+                <option value="3" selected>3 步（标准极速）</option>
+                <option value="4">4 步（微距精修）</option>
+              </select>
+            </div>
+
+            <div class="w-ctrl">
+              <div class="w-row"><span>潜空间高频 DFR</span><span id="v-dfr" class="w-val">0.00</span></div>
+              <input id="w-dfr" type="range" min="0.00" max="0.06" step="0.01" value="0.00" oninput="refreshWeightUI()" />
+            </div>
+            <div class="w-ctrl">
+              <div class="w-row"><span>35mm 胶片微粒</span><span id="v-grain" class="w-val">0.000</span></div>
+              <input id="w-grain" type="range" min="0.000" max="0.012" step="0.001" value="0.000" oninput="refreshWeightUI()" />
+            </div>
+
+            <div class="w-ctrl">
+              <div class="w-row"><span>FlashVSR 柔和度</span><span id="v-vsr" class="w-val">0.58</span></div>
+              <input id="w-vsr" type="range" min="0.42" max="0.78" step="0.02" value="0.58" oninput="refreshWeightUI()" />
+            </div>
+            <div class="w-ctrl">
+              <div class="w-row"><span>首帧锚定权重</span><span id="v-ff" class="w-val">0.80</span></div>
+              <input id="w-ff" type="range" min="0.68" max="0.90" step="0.02" value="0.80" oninput="refreshWeightUI()" />
+            </div>
+
+            <div class="w-ctrl">
+              <div class="w-row"><span>光学色温偏置</span><span id="v-warmth" class="w-val">+0.00</span></div>
+              <input id="w-warmth" type="range" min="-0.08" max="0.08" step="0.01" value="0.00" oninput="refreshWeightUI()" />
+            </div>
+            <div class="w-ctrl">
+              <div class="w-row"><span>光学微反差</span><span id="v-contrast" class="w-val">1.00</span></div>
+              <input id="w-contrast" type="range" min="0.94" max="1.06" step="0.01" value="1.00" oninput="refreshWeightUI()" />
+            </div>
+
+            <div class="w-footer">
+              <span>人像自动限幅 DFR ≤ 0.02 防干硬</span>
+              <button type="button" class="ghost" onclick="resetWeights()" style="padding:3px 8px;font-size:11.5px;">恢复默认</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div id="route-banner" class="route-banner">
+        单窗原生直出 · Pure Distilled W4A8 · 0 LoRA · Native NAD
+      </div>
+    </div>
+
+    <div class="cta-bar">
+      <button id="btn-render" class="primary" onclick="startRender()">开始渲染</button>
+      <button id="btn-reroll" onclick="rerollSamePrompt()" title="复用 Gemma-4 文本缓存，立省 ~30 秒">换 Seed 重抽</button>
+      <button id="btn-cancel" class="danger" onclick="cancelRender()" disabled>暂停</button>
+    </div>
+  </section>
+
+  <!-- Right: Stage + Gallery + Live Console -->
+  <section class="panel">
+    <div class="panel-head">
+      <span id="player-title" class="panel-title">成片预览与 7 门 QC</span>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-vsr-1080" onclick="upscaleCurrentVideo(1.5)" style="padding:5px 10px;font-size:12px;">超分 1080p</button>
+        <button id="btn-vsr-2k" onclick="upscaleCurrentVideo(2.0)" style="padding:5px 10px;font-size:12px;">超分 2K</button>
+        <button id="btn-reqc" class="ghost" onclick="recheckCurrentQc()" style="padding:5px 10px;font-size:12px;">零显存 QC</button>
+        <button class="ghost" onclick="loadGallery()" style="padding:5px 10px;font-size:12px;">刷新</button>
+      </div>
+    </div>
+
+    <div class="panel-body" style="padding:14px;">
+      <div class="right-wrap">
+        <div class="stage-grid">
+          <div class="player-card">
+            <video id="video-player" controls playsinline></video>
+            <div id="qc-strip" class="qc-strip">
+              <span class="badge b-info">选择右侧成片即可播放并查看 BT.709 / 16:9 / LUFS / 24fps 质检报告</span>
+            </div>
+          </div>
+
+          <div class="gallery-col">
+            <div class="gallery-head">
+              <span>成片库</span>
+              <span id="gallery-count" style="font-weight:400;color:var(--text-3);">0 项</span>
+            </div>
+            <div id="gallery-list" class="gallery-list"></div>
+          </div>
+        </div>
+
+        <div class="log-card">
+          <div class="log-head">
+            <span>实时执行日志</span>
+            <span>严格显存互斥 · 自动清场</span>
+          </div>
+          <div id="log-box" class="log-box">CinemaCore Studio v1.3 已就绪（Pure Distilled W4A8 · 0 LoRA · 三轴硬件自适配）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="guide-dlg">
+  <div class="dlg-head">
+    <span>CinemaCore Studio v1.3 使用手册</span>
+    <button class="ghost" onclick="document.getElementById('guide-dlg').close()">关闭</button>
+  </div>
+  <div id="guide-body" class="dlg-body">加载中...</div>
+</dialog>
+
+<script>
+const PRESETS = {
+  daylight: " Natural 2.5:1 window daylight key balanced by gentle ambient bounce from pale interior walls so hair and shadows keep clean readable detail.",
+  night: " Warm practical street lantern light gliding dynamically across shoulders, hair rim, and cheekbone as the subject passes each light pool, alternating into cool ambient twilight shadow between lamps.",
+  matte: " Natural unretouched dry matte skin texture with fine cheek pores, subtle eye catchlights, clean 35mm cinema lens.",
+  headroom: " Generous headroom above the head, clean balanced framing."
+};
+
+const DEFAULT_WEIGHTS = {
+  text_amp_strength: 1.0,
+  text_amp_blocks: "36-47",
+  text_amp_spatial_focus: 0.0,
+  stage2_steps: 3,
+  dfr_boost: 0.0,
+  sensor_grain_intensity: 0.0,
+  vsr_strength: 0.58,
+  optical_warmth: 0.0,
+  optical_contrast: 1.0,
+  first_frame_strength: 0.80
+};
+
+let currentPath = "";
+let lastJobStatus = "idle";
+
+function syncSegUI(strat) {
+  ["quality", "balanced", "speed"].forEach(s => {
+    const b = document.getElementById("seg-" + s);
+    if (b) b.classList.toggle("active", s === strat);
+  });
+}
+
+function pickStrategy(strat) {
+  const sel = document.getElementById("strategy-select");
+  if (sel.disabled || sel.value === strat) return;
+  sel.value = strat;
+  syncSegUI(strat);
+  switchStrategy();
+}
+
+function readWeightsFromUI() {
+  return {
+    text_amp_strength: parseFloat(document.getElementById("w-text-amp").value),
+    text_amp_blocks: document.getElementById("w-text-blocks").value,
+    text_amp_spatial_focus: parseFloat(document.getElementById("w-text-focus").value),
+    stage2_steps: parseInt(document.getElementById("w-s2-steps").value, 10),
+    dfr_boost: parseFloat(document.getElementById("w-dfr").value),
+    sensor_grain_intensity: parseFloat(document.getElementById("w-grain").value),
+    vsr_strength: parseFloat(document.getElementById("w-vsr").value),
+    optical_warmth: parseFloat(document.getElementById("w-warmth").value),
+    optical_contrast: parseFloat(document.getElementById("w-contrast").value),
+    first_frame_strength: parseFloat(document.getElementById("w-ff").value)
+  };
+}
+
+function applyWeightsToUI(w) {
+  const m = Object.assign({}, DEFAULT_WEIGHTS, w || {});
+  document.getElementById("w-text-amp").value = Number(m.text_amp_strength).toFixed(2);
+  document.getElementById("w-text-blocks").value = m.text_amp_blocks || "36-47";
+  document.getElementById("w-text-focus").value = Number(m.text_amp_spatial_focus).toFixed(2);
+  document.getElementById("w-s2-steps").value = String(m.stage2_steps >= 4 ? 4 : 3);
+  document.getElementById("w-dfr").value = Number(m.dfr_boost).toFixed(2);
+  document.getElementById("w-grain").value = Number(m.sensor_grain_intensity).toFixed(3);
+  document.getElementById("w-vsr").value = Number(m.vsr_strength).toFixed(2);
+  document.getElementById("w-warmth").value = Number(m.optical_warmth).toFixed(2);
+  document.getElementById("w-contrast").value = Number(m.optical_contrast).toFixed(2);
+  document.getElementById("w-ff").value = Number(m.first_frame_strength).toFixed(2);
+  refreshWeightUI();
+}
+
+function resetWeights() { applyWeightsToUI(DEFAULT_WEIGHTS); }
+
+function _setValBadge(id, text, isTuned) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "w-val" + (isTuned ? " tuned" : "");
+}
+
+function refreshWeightUI() {
+  const w = readWeightsFromUI();
+  let tunedCount = 0;
+  const check = (cond) => { if (cond) tunedCount++; return cond; };
+  _setValBadge("v-text-amp", w.text_amp_strength.toFixed(2), check(Math.abs(w.text_amp_strength - 1.0) > 1e-3));
+  _setValBadge("v-text-focus", w.text_amp_spatial_focus.toFixed(2), check(w.text_amp_spatial_focus > 1e-3));
+  _setValBadge("v-text-blocks", w.text_amp_blocks, check(w.text_amp_blocks !== "36-47"));
+  _setValBadge("v-s2-steps", `${w.stage2_steps} 步`, check(w.stage2_steps !== 3));
+  _setValBadge("v-dfr", w.dfr_boost.toFixed(2), check(w.dfr_boost > 1e-3));
+  _setValBadge("v-grain", w.sensor_grain_intensity.toFixed(3), check(w.sensor_grain_intensity > 1e-4));
+  _setValBadge("v-vsr", w.vsr_strength.toFixed(2), check(Math.abs(w.vsr_strength - 0.58) > 1e-3));
+  _setValBadge("v-ff", w.first_frame_strength.toFixed(2), check(Math.abs(w.first_frame_strength - 0.80) > 1e-3));
+  _setValBadge("v-warmth", (w.optical_warmth >= 0 ? "+" : "") + w.optical_warmth.toFixed(2), check(Math.abs(w.optical_warmth) > 1e-3));
+  _setValBadge("v-contrast", w.optical_contrast.toFixed(2), check(Math.abs(w.optical_contrast - 1.0) > 1e-3));
+
+  const sb = document.getElementById("w-summary-badge");
+  if (tunedCount > 0) {
+    sb.className = "badge b-teal";
+    sb.textContent = `已调制 ${tunedCount} 项`;
+  } else {
+    sb.className = "badge b-info";
+    sb.textContent = "纯净默认";
+  }
+}
+
+function injectPreset(k) {
+  const el = document.getElementById("prompt");
+  el.value = (el.value.trim() + PRESETS[k]).trim();
+  checkPrompt();
+}
+
+function updateRouteBanner() {
+  const d = parseFloat(document.getElementById("duration").value);
+  const b = document.getElementById("route-banner");
+  if (d >= 11.5) {
+    b.textContent = `${d}s 原潜空间 25f 无缝长镜 · Stage-1/2 因果直传 + 渐变 LAB`;
+  } else {
+    b.textContent = `${d}s 单窗原生直出 · Pure Distilled W4A8 · 0 LoRA · Native NAD`;
+  }
+}
+
+async function checkPrompt() {
+  const prompt = document.getElementById("prompt").value;
+  const duration_s = parseFloat(document.getElementById("duration").value);
+  const res = await fetch("/api/prompt_check", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({prompt, duration_s})
+  }).then(r => r.json());
+  const box = document.getElementById("prompt-audit");
+  if (res.warnings && res.warnings.length) {
+    box.innerHTML = `<div class="notice-warn">${res.warnings.map(w => "• " + w.msg).join("<br>")}</div>`;
+  } else {
+    box.innerHTML = `<div class="notice-ok">✓ ${(res.tips || ["提示词物理体检通过"])[0]}</div>`;
+  }
+}
+
+async function uploadFirstFrame(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await fetch("/api/upload_first_frame", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({filename: file.name, data_base64: reader.result})
+    }).then(x => x.json());
+    if (!r.ok) { alert(r.error || "上传失败"); return; }
+    document.getElementById("first_frame").value = r.path;
+    document.getElementById("ff-img").src = r.preview_url;
+    document.getElementById("ff-name").textContent = `已加载首帧：${file.name}`;
+    document.getElementById("ff-preview").style.display = "flex";
+  };
+  reader.readAsDataURL(file);
+  input.value = "";
+}
+
+function clearFirstFrame() {
+  document.getElementById("first_frame").value = "";
+  document.getElementById("ff-preview").style.display = "none";
+}
+
+async function expandWithDirector() {
+  const idea = document.getElementById("zh-idea").value.trim();
+  if (!idea) { alert("请先输入一句中文画面想法"); return; }
+  const btn = document.getElementById("btn-expand");
+  const noteEl = document.getElementById("director-note");
+  btn.disabled = true; btn.textContent = "编排中...";
+  noteEl.textContent = "正在通过隔离端口 8089 唤醒 Cinema-Director 编排英文实拍词与局部细节权重...";
+  try {
+    const r = await fetch("/api/director_expand", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({idea, duration_s: parseFloat(document.getElementById("duration").value)})
+    }).then(x => x.json());
+    if (!r.ok) {
+      noteEl.textContent = "";
+      alert(r.error || "扩写失败");
+      return;
+    }
+    const s = r.spec || {};
+    if (s.title) document.getElementById("title").value = s.title;
+    if (s.prompt) document.getElementById("prompt").value = s.prompt;
+    if (s.duration_s) document.getElementById("duration").value = String(Number(s.duration_s).toFixed(1));
+    if (s.delivery) document.getElementById("delivery").value = s.delivery;
+    if (s.lighting) document.getElementById("lighting").value = s.lighting;
+    if (s.loudness) document.getElementById("loudness").value = s.loudness;
+    if (s.shot_type && s.camera_motion) {
+      const pair = `${s.shot_type}|${s.camera_motion}`;
+      const sel = document.getElementById("shot_mode");
+      if ([...sel.options].some(o => o.value === pair)) sel.value = pair;
+    }
+    if (s.weights) applyWeightsToUI(s.weights);
+    updateRouteBanner();
+    await checkPrompt();
+    const wTag = (s.tuned_weight_tags && s.tuned_weight_tags.length)
+      ? ` ｜ 权重联动：${s.tuned_weight_tags.join(" · ")}`
+      : " ｜ 权重：纯净默认";
+    noteEl.textContent = `[${r.model} · ${r.elapsed_s}s] ${s.director_note || "已完成编排"}${wTag}`;
+  } finally {
+    btn.disabled = false; btn.textContent = "AI 导演编排";
+    pollStatus();
+  }
+}
+
+async function rerollSamePrompt() {
+  document.getElementById("seed").value = "-1";
+  await startRender();
+}
+
+async function startRender() {
+  const prompt = document.getElementById("prompt").value.trim();
+  if (!prompt) { alert("请先填写镜头提示词"); return; }
+  await checkPrompt();
+  const [shot_type, camera_motion] = document.getElementById("shot_mode").value.split("|");
+  const weights = readWeightsFromUI();
+  const payload = {
+    title: document.getElementById("title").value.trim() || "cinema_shot",
+    prompt,
+    duration_s: parseFloat(document.getElementById("duration").value),
+    delivery: document.getElementById("delivery").value,
+    vsr_strength: weights.vsr_strength,
+    first_frame_strength: weights.first_frame_strength,
+    weights,
+    loudness: document.getElementById("loudness").value,
+    shot_type, camera_motion,
+    lighting: document.getElementById("lighting").value,
+    seed: parseInt(document.getElementById("seed").value || "-1", 10),
+    first_frame: document.getElementById("first_frame").value.trim()
+  };
+  const r = await fetch("/api/render", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  }).then(x => x.json());
+  if (!r.ok) alert(r.error || "启动失败");
+  pollStatus();
+}
+
+async function cancelRender() {
+  await fetch("/api/cancel", {method: "POST"});
+  pollStatus();
+}
+
+async function releaseVram() {
+  const r = await fetch("/api/release_vram", {method: "POST"}).then(x => x.json());
+  alert(r.killed && r.killed.length ? `已释放导演进程: ${r.killed.join(", ")}` : "AI 导演当前未占用显存。");
+  pollStatus();
+}
+
+async function switchStrategy() {
+  const sel = document.getElementById("strategy-select");
+  const strat = sel.value;
+  sel.disabled = true;
+  ["quality", "balanced", "speed"].forEach(s => { const b = document.getElementById("seg-" + s); if (b) b.disabled = true; });
+  try {
+    const r = await fetch("/api/strategy", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({strategy: strat})
+    }).then(x => x.json());
+    if (!r.ok) {
+      alert(r.error || "切换策略失败");
+    } else if (r.profile) {
+      const delSel = document.getElementById("delivery");
+      if (delSel && r.profile.default_delivery) delSel.value = r.profile.default_delivery;
+      document.getElementById("director-note").textContent =
+        `已切换策略 [${strat}] · ${r.profile.vram_tier} / ${r.profile.ram_tier} · 原生 ${r.profile.native_width}×${r.profile.native_height} · VAE=${r.profile.default_video_vae} · 默认交付=${r.profile.default_delivery} (${r.est_5s_render_min || ""})`;
+    }
+  } catch (e) {
+    alert("切换策略请求失败: " + e);
+  } finally {
+    sel.disabled = false;
+    ["quality", "balanced", "speed"].forEach(s => { const b = document.getElementById("seg-" + s); if (b) b.disabled = false; });
+    pollStatus();
+  }
+}
+
+async function openFolder() {
+  await fetch("/api/open_folder", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({path: currentPath})
+  });
+}
+
+async function shutdownStudio() {
+  if (!confirm("确认安全关闭 CinemaCore Studio v1.3 后台服务并释放端口 8199 / 8089？")) return;
+  try { await fetch("/api/shutdown", {method: "POST"}); } catch (e) {}
+  window.close();
+}
+
+async function openGuide() {
+  const r = await fetch("/api/guide").then(x => x.json());
+  document.getElementById("guide-body").textContent = r.markdown || "暂无手册内容";
+  document.getElementById("guide-dlg").showModal();
+}
+
+function renderQcBadges(qc, weights) {
+  const strip = document.getElementById("qc-strip");
+  const chips = [];
+  if (!qc || !qc.verdict) {
+    chips.push(`<span class="badge b-info">暂无 QC 记录（点击右上角“零显存 QC”补检）</span>`);
+  } else {
+    const cls = qc.verdict === "PASS" ? "b-pass" : (qc.verdict === "WARN" ? "b-warn" : "b-fail");
+    const v = qc.video || {}, a = qc.audio || {}, vis = qc.visual || {};
+    const blurFrames = (vis.blur_spike_frames || []);
+    const blurTag = blurFrames.length
+      ? `<span class="badge b-warn">瞬时糊帧 f${blurFrames.join(",f")}</span>`
+      : `<span class="badge b-pass">无瞬时糊帧</span>`;
+    chips.push(
+      `<span class="badge ${cls}">QC ${qc.verdict}</span>`,
+      `<span class="badge b-info">${v.width || "?"}×${v.height || "?"} (${v.color_space || "?"}/${v.color_range || "?"})</span>`,
+      `<span class="badge b-info">${a.integrated_lufs ?? "?"} LUFS · TP ${a.true_peak_dbfs ?? "?"} dBFS</span>`,
+      `<span class="badge b-info">flip ${vis.sign_flip_pct ?? "?"}% · d2 ${vis.d2_jitter ?? "?"}</span>`,
+      blurTag,
+      `<span class="badge b-info">死黑 ${vis.crushed_lt15_pct ?? "?"}% · DR ${vis.DR_p95_p05 ?? "?"}</span>`
+    );
+  }
+  if (weights && typeof weights === "object") {
+    const wTags = [];
+    if (weights.text_amp_strength && Math.abs(weights.text_amp_strength - 1.0) > 1e-3) wTags.push(`attn=${weights.text_amp_strength}`);
+    if (weights.stage2_steps && weights.stage2_steps !== 3) wTags.push(`s2=${weights.stage2_steps}`);
+    if (weights.dfr_boost && weights.dfr_boost > 1e-4) wTags.push(`dfr=${weights.dfr_boost}`);
+    if (weights.sensor_grain_intensity && weights.sensor_grain_intensity > 1e-4) wTags.push(`grain=${weights.sensor_grain_intensity}`);
+    if (weights.optical_warmth && Math.abs(weights.optical_warmth) > 1e-3) wTags.push(`warm=${weights.optical_warmth > 0 ? "+" : ""}${weights.optical_warmth}`);
+    if (weights.optical_contrast && Math.abs(weights.optical_contrast - 1.0) > 1e-3) wTags.push(`cont=${weights.optical_contrast}`);
+    if (weights.detail_strength) wTags.push(`vsr=${weights.detail_strength}`);
+    if (wTags.length) chips.push(`<span class="badge b-teal">${wTags.join(" · ")}</span>`);
+  }
+  strip.innerHTML = chips.join("");
+}
+
+function selectVideo(item, el) {
+  currentPath = item.path;
+  document.querySelectorAll(".g-item").forEach(x => x.classList.remove("active"));
+  if (el) el.classList.add("active");
+  document.getElementById("player-title").textContent = `${item.name} · ${item.size_mb} MB`;
+  const v = document.getElementById("video-player");
+  v.src = item.url + "#t=0.05";
+  v.load();
+  renderQcBadges(item.qc, item.weights);
+}
+
+async function deleteVideoItem(ev, item) {
+  ev.stopPropagation();
+  if (!confirm(`确认删除成片 ${item.name}？此操作不可撤销。`)) return;
+  const r = await fetch("/api/delete_video", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({path: item.path})
+  }).then(x => x.json());
+  if (!r.ok) { alert(r.error || "删除失败"); return; }
+  if (currentPath === item.path) currentPath = "";
+  await loadGallery();
+}
+
+async function upscaleCurrentVideo(scale) {
+  if (!currentPath) { alert("请先在右侧选择一个视频"); return; }
+  const detail_strength = parseFloat(document.getElementById("w-vsr").value || "0.58");
+  const r = await fetch("/api/upscale_video", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({path: currentPath, scale, detail_strength})
+  }).then(x => x.json());
+  if (!r.ok) alert(r.error || "启动超分失败");
+  pollStatus();
+}
+
+async function recheckCurrentQc() {
+  if (!currentPath) return;
+  const btn = document.getElementById("btn-reqc");
+  btn.disabled = true; btn.textContent = "检测中...";
+  try {
+    const r = await fetch("/api/qc_inspect", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({path: currentPath})
+    }).then(x => x.json());
+    if (r.ok) { renderQcBadges(r.qc, null); loadGallery(); }
+    else alert(r.error || "QC 失败");
+  } finally {
+    btn.disabled = false; btn.textContent = "零显存 QC";
+  }
+}
+
+async function loadGallery() {
+  const r = await fetch("/api/gallery").then(x => x.json());
+  const items = r.items || [];
+  document.getElementById("gallery-count").textContent = `${items.length} 项`;
+  const list = document.getElementById("gallery-list");
+  list.innerHTML = "";
+  if (!items.length) {
+    list.innerHTML = `<div style="padding:18px 10px;text-align:center;color:var(--text-3);font-size:12px;">暂无成片，在左侧开始你的第一个镜头</div>`;
+    return;
+  }
+  items.forEach((it, idx) => {
+    const div = document.createElement("div");
+    div.className = "g-item" + (it.path === currentPath ? " active" : "");
+    const qv = it.qc && it.qc.verdict ? it.qc.verdict : "";
+    const qTag = qv ? `<span class="badge ${qv === 'PASS' ? 'b-pass' : (qv === 'WARN' ? 'b-warn' : 'b-fail')}">${qv}</span>` : "";
+    const delBtn = it.deletable ? `<button class="g-del" title="删除">×</button>` : "";
+    div.innerHTML = `<div class="g-title"><span>${it.name}</span>${delBtn}</div><div class="g-meta"><span>${it.size_mb} MB · ${it.mtime || ""}</span>${qTag}</div>`;
+    if (it.deletable) {
+      div.querySelector(".g-del").onclick = (ev) => deleteVideoItem(ev, it);
+    }
+    div.onclick = () => selectVideo(it, div);
+    list.appendChild(div);
+    if (!currentPath && idx === 0) selectVideo(it, div);
+  });
+}
+
+let _profileSyncedOnce = false;
+async function pollStatus() {
+  try {
+    const r = await fetch("/api/status").then(x => x.json());
+    const g = r.hardware.gpu, ram = r.hardware.ram, j = r.job, dir = r.director || {}, prof = r.profile || {};
+    if (prof.vram_tier) {
+      document.getElementById("hw-tier").textContent = `${prof.vram_tier.replace("tier_", "").toUpperCase()} · ${prof.native_width}×${prof.native_height}`;
+      const sSel = document.getElementById("strategy-select");
+      if (sSel && !sSel.disabled && prof.strategy && sSel.value !== prof.strategy) {
+        sSel.value = prof.strategy;
+      }
+      if (prof.strategy) syncSegUI(prof.strategy);
+      if (!_profileSyncedOnce && prof.default_delivery) {
+        const delSel = document.getElementById("delivery");
+        if (delSel) delSel.value = prof.default_delivery;
+        _profileSyncedOnce = true;
+      }
+      const durSel = document.getElementById("duration");
+      if (durSel) {
+        const maxSw = Number(prof.max_single_window_s || 10);
+        const allowLt = prof.allow_long_take !== false;
+        Array.from(durSel.options).forEach(opt => {
+          const v = Number(opt.value);
+          opt.disabled = (v >= 11.5 && !allowLt) || (v < 11.5 && v > maxSw);
+        });
+        if (durSel.selectedOptions[0] && durSel.selectedOptions[0].disabled) {
+          durSel.value = "5.0";
+        }
+      }
+    }
+    document.getElementById("hw-gpu").textContent = `${g.util_pct}% ${g.temp_c}°C`;
+    document.getElementById("hw-vram").textContent = `${(g.vram_used_mb/1024).toFixed(1)}/${(g.vram_total_mb/1024).toFixed(0)}G`;
+    document.getElementById("hw-ram").textContent = `${ram.free_gb}G`;
+    const mTag = dir.model_file ? (dir.model_file.includes("v13") ? "v13" : "就绪") : "未装";
+    document.getElementById("hw-dir").textContent = dir.running ? `:${dir.port}` : mTag;
+
+    const pill = document.getElementById("job-pill");
+    const running = j.status === "running";
+    document.getElementById("btn-render").disabled = running;
+    document.getElementById("btn-reroll").disabled = running;
+    document.getElementById("btn-vsr-1080").disabled = running;
+    document.getElementById("btn-vsr-2k").disabled = running;
+    document.getElementById("btn-expand").disabled = running;
+    document.getElementById("btn-cancel").disabled = !running;
+    pill.className = "badge " + (running ? "b-warn" : (j.status === "done" ? "b-pass" : (j.status === "error" ? "b-fail" : "b-info")));
+    const elap = running && j.started_at ? ` ${Math.round(Date.now()/1000 - j.started_at)}s` : "";
+    pill.textContent = running ? `渲染中${elap}` : (j.status === "done" ? "渲染完成" : (j.status === "error" ? "渲染失败" : (j.status === "cancelled" ? "已暂停" : "空闲待命")));
+
+    if (j.logs && j.logs.length) {
+      const lb = document.getElementById("log-box");
+      lb.textContent = j.logs.join("\n");
+      lb.scrollTop = lb.scrollHeight;
+    }
+    if (lastJobStatus === "running" && j.status === "done") {
+      await loadGallery();
+    }
+    lastJobStatus = j.status;
+  } catch (e) {}
+}
+
+refreshWeightUI();
+updateRouteBanner();
+loadGallery();
+pollStatus();
+setInterval(pollStatus, 2500);
+</script>
+</body>
+</html>

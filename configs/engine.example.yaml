@@ -1,0 +1,135 @@
+# CinemaCore Studio v1.3 — Portable Engine Configuration Example
+# Generated automatically for your hardware by:
+#   python adapter/cinemacore_adapter.py --interactive --write-config
+# Do NOT commit your machine-specific configs/engine.yaml (it is gitignored).
+
+version: 3
+mode: portable_auto_adapted
+
+hardware:
+  gpu_name: NVIDIA GeForce RTX 12GB+
+  gpu_arch: sm_89
+  vram_tier: tier_12g
+  ram_tier: ram_16g
+  strategy: balanced
+  attention_mode: sdpa
+  mmgp_profile: 5
+  vram_total_gib: 12.0
+  vram_peak_target_gib: 11.2
+  vram_min_free_before_switch_gib: 7.42
+  vram_min_free_render_mb: 7600
+  vram_min_free_vsr_mb: 7000
+  transformer_budget_mb: 7500
+  long_window_budget_mb: 5500
+  text_pool_sequential: false
+  native_width: 1280
+  native_height: 704
+  nad_tile_sp: 768
+  nad_tile_tm: 80
+  default_delivery: 720p_16x9
+  flashvsr_chunk_frames: 120
+  max_single_window_s: 10.0
+  allow_long_take: true
+  ram_total_gib: 16.0
+  commit_limit_min_gib: 32.0
+  gpu_temp_throttle_c: 80
+  gpu_temp_resume_c: 70
+  inter_shot_cooldown_s: 6
+  desktop_friendly_priority: true
+  max_cpu_threads: 4
+
+director:
+  port: 8089
+  llama_server_exe: tools/bin/llama-server.exe
+  models_dir: models/director
+  preferred_gguf: models/director/Cinema-Director-v13-Qwen3-8B-Q4_K_M.gguf
+  model_tier: qwen3_8b
+  ngl: 999
+  strict_vram_mutex: true
+  auto_release_after_expand: false
+
+environments:
+  gpu_python: .venv/Scripts/python.exe
+  control_python: .venv/Scripts/python.exe
+  ffmpeg: tools/bin/ffmpeg.exe
+  ffprobe: tools/bin/ffprobe.exe
+  rife_exe: null
+
+storage_limits:
+  tmp_dir: tmp
+  tmp_max_gb: 12.0
+  text_cache_dir: cache/text_embeds
+  text_cache_max_gb: 2.0
+
+paths:
+  ckpts_root: models/ltx25
+  local_models: models
+  outputs_dir: outputs
+  projects_dir: projects
+  state_db: cache/cinemacore_batch.db
+
+models:
+  loras: {}
+  ltx25:
+    active_transformer: models/ltx25/ltx25_distilled_w4a8.safetensors
+    distilled_w4a8: models/ltx25/ltx25_distilled_w4a8.safetensors
+    distilled_int8: models/ltx25/ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors
+    gemma4_dir: models/ltx25/gemma4-12b-ltx-v1
+    gemma4_ckpt: models/ltx25/gemma4-12b-ltx-v1/gemma4-12b-ltx-v1_int8_convrot.safetensors
+    text_projection: models/ltx25/ltx-2.5-22b_text_embedding_projection_bf16.safetensors
+    video_connector: models/ltx25/ltx-2.5-22b_video_embeddings_connector_int8_convrot.safetensors
+    audio_connector: models/ltx25/ltx-2.5-22b_audio_embeddings_connector_int8_convrot.safetensors
+    video_vae_fast: models/ltx25/ltx-2.5-22b_video_vae_bf16.safetensors
+    video_vae_nad: models/ltx25/ltx-2.5-22b_diffusion_video_vae_bf16.safetensors
+    audio_vae: models/ltx25/ltx-2.5-22b_audio_vae_bf16.safetensors
+    vocoder: models/ltx25/ltx-2.5-22b_vocoder_bf16.safetensors
+    spatial_upscaler: models/ltx25/ltx-2.5-spatial-upscaler-x2-1.0_bf16.safetensors
+    temporal_upscaler: models/ltx25/ltx-2.5-temporal-upscaler-x2-1.0_bf16.safetensors
+    model_config: vendor/models/ltx2/configs/ltx2_25_22b_config.json
+    default_video_vae: nad
+    slots:
+      primary_acting:
+        checkpoint: models/ltx25/ltx25_distilled_w4a8.safetensors
+        budget_mb: 7500
+        num_inference_steps: 8
+        stage2_steps: 3
+        video_cfg: 1.0
+        audio_cfg: 1.0
+        ge_gamma: 1.0
+        nag_scale: 0.0
+        sampler: euler
+        stage2_sampler: euler
+        ancestral_eta: 0.0
+        use_distilled_sigmas: true
+      fast_distilled:
+        checkpoint: models/ltx25/ltx25_distilled_w4a8.safetensors
+        budget_mb: 7500
+        num_inference_steps: 8
+        stage2_steps: 3
+        video_cfg: 1.0
+        audio_cfg: 1.0
+        ge_gamma: 1.0
+        nag_scale: 0.0
+        sampler: euler
+        stage2_sampler: euler
+        ancestral_eta: 0.0
+        use_distilled_sigmas: true
+  aux:
+    flashvsr_dir: models/flashvsr
+
+routing:
+  default_video_vae: nad
+  default_delivery: 720p_16x9
+  default_fps: 24
+  strict_zero_lora: true
+
+mastering:
+  flashvsr_enabled_default: false
+  flashvsr_chunk_frames: 120
+  vsr_strength: 0.58
+
+audio:
+  sample_rate: 48000
+  dialogue_lufs: -16.0
+  ambient_lufs: -22.0
+  true_peak_db: -1.0

@@ -1,0 +1,245 @@
+{
+  "schema_version": 2,
+  "description": "CinemaCore Studio v1.3 Verified Model Manifest (Zero-404 Per-File Mirror Routing: ModelScope for Qwen3, hf-mirror.com for LTX-2.5/FlashVSR, GitHub Raw for posi_prompt.pth)",
+  "mirrors": {
+    "modelscope": "https://www.modelscope.cn/models",
+    "hf_mirror": "https://hf-mirror.com",
+    "huggingface": "https://huggingface.co"
+  },
+  "disk_requirements_gib": {
+    "direct_w4a8": 50.0,
+    "convert_int8": 60.0
+  },
+  "groups": {
+    "ltx25_core": {
+      "required": true,
+      "description": "LTX-2.5 22B Shared Text Encoder (Gemma4-12B INT8 ConvRot + 4 side files), Connectors, NAD/Fast Video VAE, Audio VAE, Vocoder, Spatial Upscaler (~20.1 GiB)",
+      "files": [
+        {
+          "id": "gemma4_int8_convrot",
+          "dest": "models/ltx25/gemma4-12b-ltx-v1/gemma4-12b-ltx-v1_int8_convrot.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "gemma4-12b-ltx-v1/gemma4-12b-ltx-v1_int8_convrot.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 12.04
+        },
+        {
+          "id": "gemma4_config",
+          "dest": "models/ltx25/gemma4-12b-ltx-v1/config.json",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "gemma4-12b-ltx-v1/config.json",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.01
+        },
+        {
+          "id": "gemma4_tokenizer_json",
+          "dest": "models/ltx25/gemma4-12b-ltx-v1/tokenizer.json",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "gemma4-12b-ltx-v1/tokenizer.json",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.03
+        },
+        {
+          "id": "gemma4_tokenizer_config",
+          "dest": "models/ltx25/gemma4-12b-ltx-v1/tokenizer_config.json",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "gemma4-12b-ltx-v1/tokenizer_config.json",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.01
+        },
+        {
+          "id": "gemma4_chat_template",
+          "dest": "models/ltx25/gemma4-12b-ltx-v1/chat_template.jinja",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "gemma4-12b-ltx-v1/chat_template.jinja",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.01
+        },
+        {
+          "id": "text_projection",
+          "dest": "models/ltx25/ltx-2.5-22b_text_embedding_projection_bf16.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_text_embedding_projection_bf16.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 2.15
+        },
+        {
+          "id": "video_connector",
+          "dest": "models/ltx25/ltx-2.5-22b_video_embeddings_connector_int8_convrot.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_video_embeddings_connector_int8_convrot.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 1.50
+        },
+        {
+          "id": "audio_connector",
+          "dest": "models/ltx25/ltx-2.5-22b_audio_embeddings_connector_int8_convrot.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_audio_embeddings_connector_int8_convrot.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.38
+        },
+        {
+          "id": "video_vae_nad",
+          "dest": "models/ltx25/ltx-2.5-22b_diffusion_video_vae_bf16.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_diffusion_video_vae_bf16.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 1.37
+        },
+        {
+          "id": "video_vae_fast",
+          "dest": "models/ltx25/ltx-2.5-22b_video_vae_bf16.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_video_vae_bf16.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 1.35
+        },
+        {
+          "id": "audio_vae",
+          "dest": "models/ltx25/ltx-2.5-22b_audio_vae_bf16.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_audio_vae_bf16.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.10
+        },
+        {
+          "id": "vocoder",
+          "dest": "models/ltx25/ltx-2.5-22b_vocoder_bf16.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b_vocoder_bf16.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.24
+        },
+        {
+          "id": "spatial_upscaler",
+          "dest": "models/ltx25/ltx-2.5-spatial-upscaler-x2-1.0_bf16.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-spatial-upscaler-x2-1.0_bf16.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.93
+        }
+      ]
+    },
+    "ltx25_transformer_convert_int8": {
+      "required_for_mode": "convert_int8",
+      "description": "Official LTX-2.5 Distilled INT8 ConvRot (18.15 GiB) -> locally quantized to Pure Distilled Plan B+ W4A8 (~13.4 GiB) via surgery/quantize_distilled_w4a8.py (requires >= 60 GiB free disk)",
+      "files": [
+        {
+          "id": "distilled_int8",
+          "dest": "models/ltx25/ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors",
+          "hf_repo": "DeepBeepMeep/LTX-2",
+          "hf_path": "ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 18.15
+        }
+      ]
+    },
+    "ltx25_transformer_direct_w4a8": {
+      "required_for_mode": "direct_w4a8",
+      "description": "Custom pre-quantized Pure Distilled Plan B+ W4A8 checkpoint (~13.4 GiB, supply your mirror URL via --w4a8-url; requires >= 50 GiB free disk)",
+      "files": [
+        {
+          "id": "distilled_w4a8",
+          "dest": "models/ltx25/ltx25_distilled_w4a8.safetensors",
+          "hf_repo": null,
+          "hf_path": null,
+          "ms_repo": null,
+          "ms_path": null,
+          "direct_urls": [],
+          "approx_gb": 13.40
+        }
+      ]
+    },
+    "flashvsr_v11": {
+      "required": false,
+      "description": "FlashVSR v1.1 Temporal Video Super-Resolution (Optional for 1080p/2K Quality Strategy, ~6.01 GiB)",
+      "files": [
+        {
+          "id": "flashvsr_dit",
+          "dest": "models/flashvsr/v11/diffusion_pytorch_model_streaming_dmd.safetensors",
+          "hf_repo": "JunhaoZhuang/FlashVSR-v1.1",
+          "hf_path": "diffusion_pytorch_model_streaming_dmd.safetensors",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 5.29
+        },
+        {
+          "id": "flashvsr_lq_proj",
+          "dest": "models/flashvsr/v11/LQ_proj_in.ckpt",
+          "hf_repo": "JunhaoZhuang/FlashVSR-v1.1",
+          "hf_path": "LQ_proj_in.ckpt",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.54
+        },
+        {
+          "id": "flashvsr_tcdecoder",
+          "dest": "models/flashvsr/v11/TCDecoder.ckpt",
+          "hf_repo": "JunhaoZhuang/FlashVSR-v1.1",
+          "hf_path": "TCDecoder.ckpt",
+          "ms_repo": null,
+          "ms_path": null,
+          "approx_gb": 0.18
+        },
+        {
+          "id": "flashvsr_posi_prompt",
+          "dest": "models/flashvsr/v11/posi_prompt.pth",
+          "hf_repo": null,
+          "hf_path": null,
+          "ms_repo": null,
+          "ms_path": null,
+          "direct_urls": [
+            "https://gh-proxy.com/https://github.com/OpenImagingLab/FlashVSR/raw/main/examples/WanVSR/prompt_tensor/posi_prompt.pth",
+            "https://github.com/OpenImagingLab/FlashVSR/raw/main/examples/WanVSR/prompt_tensor/posi_prompt.pth"
+          ],
+          "approx_gb": 0.01
+        }
+      ]
+    },
+    "director_qwen3_4b": {
+      "required": false,
+      "description": "AI Director GGUF for 8 GB VRAM + 16 GB RAM (Qwen3-4B Q4_K_M, 2.33 GiB)",
+      "files": [
+        {
+          "id": "qwen3_4b_gguf",
+          "dest": "models/director/Qwen3-4B-Q4_K_M.gguf",
+          "hf_repo": "Qwen/Qwen3-4B-GGUF",
+          "hf_path": "Qwen3-4B-Q4_K_M.gguf",
+          "ms_repo": "Qwen/Qwen3-4B-GGUF",
+          "ms_path": "Qwen3-4B-Q4_K_M.gguf",
+          "approx_gb": 2.33
+        }
+      ]
+    },
+    "director_qwen3_8b": {
+      "required": false,
+      "description": "AI Director GGUF for 8G+32G / 12G / 16G+ (Qwen3-8B Q4_K_M, 4.68 GiB, OOD 56/60 Verified)",
+      "files": [
+        {
+          "id": "qwen3_8b_gguf",
+          "dest": "models/director/Cinema-Director-v13-Qwen3-8B-Q4_K_M.gguf",
+          "hf_repo": "Qwen/Qwen3-8B-GGUF",
+          "hf_path": "Qwen3-8B-Q4_K_M.gguf",
+          "ms_repo": "Qwen/Qwen3-8B-GGUF",
+          "ms_path": "Qwen3-8B-Q4_K_M.gguf",
+          "approx_gb": 4.68
+        }
+      ]
+    }
+  }
+}

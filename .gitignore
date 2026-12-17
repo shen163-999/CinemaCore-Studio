@@ -1,0 +1,40 @@
+# Virtual environments & caches
+.venv/
+venv/
+cache/
+tmp/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime binaries, vendored upstream runtime, and model weights
+vendor/
+models/
+tools/bin/
+outputs/
+projects/
+
+# Machine-specific generated config & hardware diagnostic reports
+configs/engine.yaml
+compat_report.*
+*.qc.json
+
+# Large binary media & checkpoints
+*.safetensors
+*.gguf
+*.ckpt
+*.pth
+*.pt
+*.mp4
+*.mkv
+*.mov
+*.wav
+*.flac
+*.log
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
