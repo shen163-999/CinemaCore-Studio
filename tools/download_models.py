@@ -56,9 +56,11 @@ def _build_candidate_urls(entry: Dict[str, Any], primary_source: str, custom_w4a
     if custom_w4a8_url and entry.get("id") == "distilled_w4a8":
         urls.append(custom_w4a8_url.strip())
 
-    for u in (entry.get("direct_urls") or []):
-        if isinstance(u, str) and u.strip():
-            urls.append(u.strip())
+    direct_list = [u.strip() for u in (entry.get("direct_urls") or []) if isinstance(u, str) and u.strip()]
+    if primary_source == "huggingface":
+        # Overseas users prefer direct GitHub raw before China gh-proxy mirror
+        direct_list.sort(key=lambda u: 1 if "gh-proxy.com" in u else 0)
+    urls.extend(direct_list)
 
     ms_url = (
         f"https://www.modelscope.cn/models/{entry['ms_repo']}/resolve/master/{entry['ms_path']}"

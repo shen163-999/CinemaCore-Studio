@@ -710,9 +710,15 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/guide":
-            readme = CINEMACORE_ROOT / "README.md"
+            qs = urllib.parse.parse_qs(parsed.query)
+            lang = str((qs.get("lang") or ["en"])[0]).strip().lower()
+            readme = (
+                CINEMACORE_ROOT / "README_ZH.md"
+                if lang.startswith("zh") and (CINEMACORE_ROOT / "README_ZH.md").is_file()
+                else CINEMACORE_ROOT / "README.md"
+            )
             text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
-            self._send_json({"ok": True, "markdown": text})
+            self._send_json({"ok": True, "lang": lang, "markdown": text})
             return
 
         if parsed.path == "/media":

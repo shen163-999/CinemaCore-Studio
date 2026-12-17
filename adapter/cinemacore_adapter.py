@@ -792,26 +792,40 @@ def write_engine_yaml(
     return dst
 
 
-def render_html_report(probe: HardwareProbe, plan: AdaptationPlan, out_html: Optional[Path] = None) -> Any:
-    """Render a sleek dark standalone HTML diagnostic & strategy comparison dashboard."""
+def _resolve_lang(lang: str = "auto") -> Literal["en", "zh"]:
+    v = (lang or "auto").strip().lower()
+    if v in ("en", "zh"):
+        return v  # type: ignore[return-value]
+    import locale
+    loc = (locale.getdefaultlocale()[0] or os.environ.get("LANG", "") or "").lower()
+    return "zh" if loc.startswith("zh") else "en"
+
+
+def render_html_report(probe: HardwareProbe, plan: AdaptationPlan, out_html: Optional[Path] = None, *, lang: str = "auto") -> Any:
+    """Render a sleek dark standalone HTML diagnostic & strategy comparison dashboard (auto EN/ZH)."""
+    use_zh = (_resolve_lang(lang) == "zh")
     all_strats = {
         s: select_adaptation_plan(probe, strategy=s, install_mode=plan.install_mode)
         for s in ("quality", "balanced", "speed")
     }
     status_cls = "pass" if plan.compatible else "fail"
-    status_txt = f"适配通过 · {plan.vram_tier.upper()} × {plan.ram_tier.upper()} × {plan.strategy.upper()}" if plan.compatible else "硬件不兼容（已提前拦截）"
-
+    if use_zh:
+        status_txt = f"适配通过 · {plan.vram_tier.upper()} × {plan.ram_tier.upper()} × {plan.strategy.upper()}" if plan.compatible else "硬件不兼容（已提前拦截）"
+        labels = {"quality": "画质优先 (quality)", "balanced": "均衡默认 (balanced · 推荐)", "speed": "速度优先 (speed)"}
+    else:
+        status_txt = f"COMPATIBLE · {plan.vram_tier.upper()} × {plan.ram_tier.upper()} × {plan.strategy.upper()}" if plan.compatible else "UNSUPPORTED HARDWARE (BLOCKED EARLY)"
+        labels = {"quality": "Quality Priority (quality)", "balanced": "Balanced Default (recommended)", "speed": "Speed Priority (speed)"}
     rows_html = []
-    labels = {"quality": "画质优先 (quality)", "balanced": "均衡默认 (balanced · 推荐)", "speed": "速度优先 (speed)"}
     for key in ("quality", "balanced", "speed"):
         pl = all_strats[key]
         active = " class='active-row'" if key == plan.strategy else ""
+        vsr_txt = (f"ON (chunk={pl.flashvsr_chunk_frames})" if not use_zh else f"开启 (chunk={pl.flashvsr_chunk_frames})") if pl.flashvsr_enabled_default else ("On-demand" if not use_zh else "按需开启")
         rows_html.append(
             f"<tr{active}><td><b>{labels[key]}</b></td>"
             f"<td>{pl.native_width}×{pl.native_height}</td>"
             f"<td>{pl.default_video_vae.upper()} ({pl.nad_tile_sp}px/{pl.nad_tile_tm}f)</td>"
             f"<td>{pl.default_delivery}</td>"
-            f"<td>{'开启 (chunk=' + str(pl.flashvsr_chunk_frames) + ')' if pl.flashvsr_enabled_default else '按需开启'}</td>"
+            f"<td>{vsr_txt}</td>"
             f"<td>{pl.est_5s_render_min}</td></tr>"
         )
 
@@ -931,6 +945,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--json", dest="json_out", nargs="?", const="compat_report.json", default=None, help="Export machine-readable compat_report.json")
     ap.add_argument("--open-html", action="store_true", help="Open exported HTML report in default browser")
     ap.add_argument("--verify-env", action="store_true", help="Verify active Python virtual environment CUDA/W4A8 readiness")
+    ap.add_argument("--lang", choices=["auto", "en", "zh"], default="auto", help="UI/report language (auto detects OS locale)")
     ap.add_argument("--skip-network", action="store_true", help="Skip network mirror latency probe")
     args = ap.parse_args(argv)
 
@@ -959,7 +974,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Wrote adapted config: {out_cfg}")
 
     if args.html:
-        hp = render_html_report(probe, plan, Path(args.html))
+        hp = render_html_report(probe, plan, Path(args.html), lang=args.lang)
         print(f"Wrote HTML report: {hp}")
         if args.open_html:
             try:

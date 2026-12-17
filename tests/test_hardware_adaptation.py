@@ -255,10 +255,17 @@ class TestHardwareAdaptation10Scenarios(unittest.TestCase):
         q_urls = _build_candidate_urls(by_id["qwen3_8b_gguf"], "modelscope")
         self.assertTrue(q_urls[0].startswith("https://www.modelscope.cn/"), f"Qwen3 should use modelscope first: {q_urls}")
 
-        # FlashVSR posi_prompt MUST route via gh-proxy.com -> github.com (not 404 HF repo)
+        # FlashVSR posi_prompt MUST route via gh-proxy.com -> github.com in China, and direct github.com overseas
         p_urls = _build_candidate_urls(by_id["flashvsr_posi_prompt"], "modelscope")
         self.assertTrue(p_urls[0].startswith("https://gh-proxy.com/https://github.com/OpenImagingLab/FlashVSR/"), p_urls)
-        self.assertIn("https://github.com/OpenImagingLab/FlashVSR/raw/main/examples/WanVSR/prompt_tensor/posi_prompt.pth", p_urls)
+        p_overseas = _build_candidate_urls(by_id["flashvsr_posi_prompt"], "huggingface")
+        self.assertTrue(p_overseas[0].startswith("https://github.com/OpenImagingLab/FlashVSR/"), p_overseas)
+
+        # Verify bilingual EN / ZH HTML report rendering
+        pr = _mk_probe(gpu_name="NVIDIA GeForce RTX 4070", cc=(8, 9), vram_gib=12.0, ram_gib=32.0)
+        pl = decide_adaptation(pr, strategy="balanced")
+        self.assertIn("COMPATIBLE", render_html_report(pr, pl, lang="en"))
+        self.assertIn("适配通过", render_html_report(pr, pl, lang="zh"))
 
 
 if __name__ == "__main__":

@@ -458,29 +458,30 @@
       <option value="balanced" selected>balanced</option>
       <option value="speed">speed</option>
     </select>
-    <div class="seg-wrap" title="实时切换画质优先 / 均衡默认 / 速度优先">
-      <button type="button" class="seg-btn" id="seg-quality" onclick="pickStrategy('quality')">画质</button>
-      <button type="button" class="seg-btn active" id="seg-balanced" onclick="pickStrategy('balanced')">均衡</button>
-      <button type="button" class="seg-btn" id="seg-speed" onclick="pickStrategy('speed')">速度</button>
+    <div class="seg-wrap" title="Switch Strategy: Quality / Balanced / Speed">
+      <button type="button" class="seg-btn" id="seg-quality" onclick="pickStrategy('quality')" data-i18n="seg_quality">画质</button>
+      <button type="button" class="seg-btn active" id="seg-balanced" onclick="pickStrategy('balanced')" data-i18n="seg_balanced">均衡</button>
+      <button type="button" class="seg-btn" id="seg-speed" onclick="pickStrategy('speed')" data-i18n="seg_speed">速度</button>
     </div>
 
     <div class="telemetry">
-      <span>档位<b id="hw-tier">--</b></span>
+      <span><em data-i18n="t_tier" style="font-style:normal;">档位</em><b id="hw-tier">--</b></span>
       <div class="t-sep"></div>
       <span>GPU<b id="hw-gpu">--</b></span>
       <div class="t-sep"></div>
-      <span>显存<b id="hw-vram">--</b></span>
+      <span><em data-i18n="t_vram" style="font-style:normal;">显存</em><b id="hw-vram">--</b></span>
       <div class="t-sep"></div>
-      <span>内存<b id="hw-ram">--</b></span>
+      <span><em data-i18n="t_ram" style="font-style:normal;">内存</em><b id="hw-ram">--</b></span>
       <div class="t-sep"></div>
-      <span>导演<b id="hw-dir">待命</b></span>
+      <span><em data-i18n="t_dir" style="font-style:normal;">导演</em><b id="hw-dir">待命</b></span>
     </div>
 
     <div class="top-actions">
-      <button class="ghost" onclick="openGuide()">手册</button>
-      <button class="ghost" onclick="releaseVram()">释放显存</button>
-      <button class="ghost" onclick="openFolder()">成片目录</button>
-      <button class="danger" onclick="shutdownStudio()" style="padding:5px 10px;font-size:12px;">退出</button>
+      <button class="ghost" id="btn-lang" onclick="toggleLang()" style="font-weight:600;color:#9cb4ff;">EN / 中文</button>
+      <button class="ghost" onclick="openGuide()" data-i18n="btn_guide">手册</button>
+      <button class="ghost" onclick="releaseVram()" data-i18n="btn_release">释放显存</button>
+      <button class="ghost" onclick="openFolder()" data-i18n="btn_folder">成片目录</button>
+      <button class="danger" onclick="shutdownStudio()" data-i18n="btn_exit" style="padding:5px 10px;font-size:12px;">退出</button>
     </div>
   </div>
 </header>
@@ -489,74 +490,74 @@
   <!-- Left: Clean Composer & Controls -->
   <section class="panel">
     <div class="panel-head">
-      <span class="panel-title">导演创作台</span>
+      <span class="panel-title" data-i18n="panel_composer">导演创作台</span>
       <span id="job-pill" class="badge b-info">空闲待命</span>
     </div>
 
     <div class="panel-body">
-      <!-- DeepSeek-style Chinese Idea Composer -->
+      <!-- DeepSeek-style Idea Composer -->
       <div class="composer">
         <input id="zh-idea" class="composer-input" placeholder="用一句中文描述你想拍的画面、情绪、对白或胶片质感..." onkeydown="if(event.key==='Enter') expandWithDirector();" />
         <div class="composer-foot">
-          <span class="composer-hint">本地隔离 AI 导演 (:8089) · 扩写英文实拍词并联动局部权重</span>
-          <button id="btn-expand" class="primary" onclick="expandWithDirector()" style="padding:5px 13px;font-size:12px;border-radius:8px;">AI 导演编排</button>
+          <span class="composer-hint" data-i18n="composer_hint">本地隔离 AI 导演 (:8089) · 扩写英文实拍词并联动局部权重</span>
+          <button id="btn-expand" class="primary" onclick="expandWithDirector()" data-i18n="btn_expand" style="padding:5px 13px;font-size:12px;border-radius:8px;">AI 导演编排</button>
         </div>
       </div>
       <div id="director-note" class="director-note"></div>
 
       <div class="field-label">
-        <span>画面与对白提示词</span>
-        <span style="color:var(--text-3);font-weight:400;">支持双引号英语对白</span>
+        <span data-i18n="lbl_prompt">画面与对白提示词</span>
+        <span data-i18n="lbl_prompt_hint" style="color:var(--text-3);font-weight:400;">支持双引号英语对白</span>
       </div>
       <textarea id="prompt" placeholder="Describe subject, framing, lighting physics, action, and quoted English dialogue..."></textarea>
 
       <div class="chip-row">
-        <button class="chip-btn" onclick="injectPreset('daylight')">+ 2.5:1 窗光</button>
-        <button class="chip-btn" onclick="injectPreset('night')">+ 夜间实景光</button>
-        <button class="chip-btn" onclick="injectPreset('matte')">+ 雾面肌理</button>
-        <button class="chip-btn" onclick="injectPreset('headroom')">+ 头顶余量</button>
-        <button class="chip-btn" onclick="checkPrompt()">物理体检</button>
+        <button class="chip-btn" onclick="injectPreset('daylight')" data-i18n="pre_daylight">+ 2.5:1 窗光</button>
+        <button class="chip-btn" onclick="injectPreset('night')" data-i18n="pre_night">+ 夜间实景光</button>
+        <button class="chip-btn" onclick="injectPreset('matte')" data-i18n="pre_matte">+ 雾面肌理</button>
+        <button class="chip-btn" onclick="injectPreset('headroom')" data-i18n="pre_headroom">+ 头顶余量</button>
+        <button class="chip-btn" onclick="checkPrompt()" data-i18n="btn_audit">物理体检</button>
       </div>
       <div id="prompt-audit"></div>
 
       <div class="grid2" style="margin-top:12px;">
         <div>
-          <div class="field-label" style="margin-top:0;"><span>时长</span></div>
+          <div class="field-label" style="margin-top:0;"><span data-i18n="lbl_duration">时长</span></div>
           <select id="duration" onchange="updateRouteBanner()">
-            <option value="5.0" selected>5.0s（单窗原生）</option>
-            <option value="8.0">8.0s（单窗原生）</option>
-            <option value="10.0">10.0s（单窗上限）</option>
-            <option value="14.0">14.0s（25f 长镜）</option>
-            <option value="20.0">20.0s（25f 长镜）</option>
+            <option value="5.0" selected>5.0s</option>
+            <option value="8.0">8.0s</option>
+            <option value="10.0">10.0s</option>
+            <option value="14.0">14.0s (25f Long Take)</option>
+            <option value="20.0">20.0s (25f Long Take)</option>
           </select>
         </div>
         <div>
-          <div class="field-label" style="margin-top:0;"><span>交付规格 (16:9)</span></div>
+          <div class="field-label" style="margin-top:0;"><span data-i18n="lbl_delivery">交付规格 (16:9)</span></div>
           <select id="delivery">
-            <option value="720p_16x9" selected>720p 16:9 · 极速推荐</option>
-            <option value="1080p_16x9">1080p 16:9 · 快速</option>
-            <option value="1080p_flashvsr">1080p FlashVSR 1.5× 超分</option>
-            <option value="2k_flashvsr">2K FlashVSR 2.0× 超分</option>
-            <option value="native_704p">原生 1280×704</option>
+            <option value="720p_16x9" selected>720p 16:9 (Fast Native)</option>
+            <option value="1080p_16x9">1080p 16:9 (Lanczos)</option>
+            <option value="1080p_flashvsr">1080p FlashVSR 1.5x</option>
+            <option value="2k_flashvsr">2K FlashVSR 2.0x</option>
+            <option value="native_704p">Native 1280x704</option>
           </select>
         </div>
       </div>
 
       <div class="grid2" style="margin-top:10px;">
         <div>
-          <div class="field-label" style="margin-top:0;"><span>光影氛围</span></div>
+          <div class="field-label" style="margin-top:0;"><span data-i18n="lbl_lighting">光影氛围</span></div>
           <select id="lighting">
-            <option value="daylight" selected>自然日光窗光</option>
-            <option value="indoor_warm">室内暖灯实景</option>
-            <option value="neon_night">雨夜霓虹街灯</option>
-            <option value="low_light">蓝调黄昏低光</option>
+            <option value="daylight" selected>Daylight Window</option>
+            <option value="indoor_warm">Indoor Warm Practical</option>
+            <option value="neon_night">Rainy Neon Night</option>
+            <option value="low_light">Blue Hour Low-Light</option>
           </select>
         </div>
         <div>
-          <div class="field-label" style="margin-top:0;"><span>广电响度</span></div>
+          <div class="field-label" style="margin-top:0;"><span data-i18n="lbl_loudness">广电响度</span></div>
           <select id="loudness">
-            <option value="dialogue" selected>对白标准 (-16 LUFS)</option>
-            <option value="ambient">氛围电影 (-22 LUFS)</option>
+            <option value="dialogue" selected>Dialogue (-16 LUFS)</option>
+            <option value="ambient">Ambient (-22 LUFS)</option>
           </select>
         </div>
       </div>
@@ -564,40 +565,40 @@
       <!-- Collapsible Advanced Shot & First-Frame Panel -->
       <details class="accordion">
         <summary>
-          <span>镜头元数据与首帧图生视频</span>
-          <span class="badge b-info">可选</span>
+          <span data-i18n="acc_adv">镜头元数据与首帧图生视频</span>
+          <span class="badge b-info" data-i18n="tag_opt">可选</span>
         </summary>
         <div class="acc-body">
           <div class="grid2">
             <div>
-              <div class="field-label" style="margin-top:0;"><span>镜头标题</span></div>
-              <input id="title" class="std-input" value="cinema_shot" placeholder="例如: cafe_dialogue" />
+              <div class="field-label" style="margin-top:0;"><span data-i18n="lbl_title">镜头标题</span></div>
+              <input id="title" class="std-input" value="cinema_shot" placeholder="e.g. cafe_dialogue" />
             </div>
             <div>
-              <div class="field-label" style="margin-top:0;"><span>随机种子 (-1 随机)</span></div>
+              <div class="field-label" style="margin-top:0;"><span data-i18n="lbl_seed">随机种子 (-1 随机)</span></div>
               <input id="seed" type="number" value="-1" />
             </div>
           </div>
 
-          <div class="field-label"><span>镜头类型与运镜</span></div>
+          <div class="field-label"><span data-i18n="lbl_shot_mode">镜头类型与运镜</span></div>
           <select id="shot_mode">
-            <option value="acting|static" selected>真人对白 / 演技（固定机位）</option>
-            <option value="portrait|static">特写人像（固定机位）</option>
-            <option value="long_take|tracking">行走 / 拉远跟拍（移动机位）</option>
-            <option value="establishing|static">大场景 / 空镜</option>
-            <option value="tactile|static">材质物理特写（倒水 / 微距）</option>
+            <option value="acting|static" selected>Acting / Dialogue (Static)</option>
+            <option value="portrait|static">Portrait Close-up (Static)</option>
+            <option value="long_take|tracking">Walking / Tracking Long Take</option>
+            <option value="establishing|static">Establishing / Landscape</option>
+            <option value="tactile|static">Tactile Macro / Physics</option>
           </select>
 
-          <div class="field-label"><span>首帧锚定图（留空为纯文生视频）</span></div>
+          <div class="field-label"><span data-i18n="lbl_ff">首帧锚定图（留空为纯文生视频）</span></div>
           <div class="ff-row">
-            <input id="first_frame" class="std-input" placeholder="留空或点击右侧上传图片" />
+            <input id="first_frame" class="std-input" placeholder="Leave blank for T2V or upload image" />
             <input id="ff-file" type="file" accept=".png,.jpg,.jpeg,.webp" style="display:none;" onchange="uploadFirstFrame(this)" />
-            <button type="button" onclick="document.getElementById('ff-file').click()" style="white-space:nowrap;">上传</button>
-            <button type="button" class="ghost" onclick="clearFirstFrame()" style="padding:6px 8px;">清空</button>
+            <button type="button" onclick="document.getElementById('ff-file').click()" data-i18n="btn_upload" style="white-space:nowrap;">上传</button>
+            <button type="button" class="ghost" onclick="clearFirstFrame()" data-i18n="btn_clear" style="padding:6px 8px;">清空</button>
           </div>
           <div id="ff-preview" class="ff-preview">
-            <img id="ff-img" src="" alt="首帧预览" />
-            <span id="ff-name">已加载首帧图</span>
+            <img id="ff-img" src="" alt="Preview" />
+            <span id="ff-name">First frame loaded</span>
           </div>
         </div>
       </details>
@@ -605,7 +606,7 @@
       <!-- Collapsible Local Detail Weight Modulation Panel -->
       <details id="weights-panel" class="accordion">
         <summary>
-          <span>局部细节权重调制（0 LoRA 安全有界）</span>
+          <span data-i18n="acc_weights">局部细节权重调制（0 LoRA 安全有界）</span>
           <span id="w-summary-badge" class="badge b-info">纯净默认</span>
         </summary>
         <div class="acc-body">
@@ -675,21 +676,21 @@
     </div>
 
     <div class="cta-bar">
-      <button id="btn-render" class="primary" onclick="startRender()">开始渲染</button>
-      <button id="btn-reroll" onclick="rerollSamePrompt()" title="复用 Gemma-4 文本缓存，立省 ~30 秒">换 Seed 重抽</button>
-      <button id="btn-cancel" class="danger" onclick="cancelRender()" disabled>暂停</button>
+      <button id="btn-render" class="primary" onclick="startRender()" data-i18n="btn_render">开始渲染</button>
+      <button id="btn-reroll" onclick="rerollSamePrompt()" data-i18n="btn_reroll" title="Reuse Gemma-4 text cache (~30s faster)">换 Seed 重抽</button>
+      <button id="btn-cancel" class="danger" onclick="cancelRender()" data-i18n="btn_cancel" disabled>暂停</button>
     </div>
   </section>
 
   <!-- Right: Stage + Gallery + Live Console -->
   <section class="panel">
     <div class="panel-head">
-      <span id="player-title" class="panel-title">成片预览与 7 门 QC</span>
+      <span id="player-title" class="panel-title" data-i18n="panel_stage">成片预览与 7 门 QC</span>
       <div style="display:flex;gap:6px;">
-        <button id="btn-vsr-1080" onclick="upscaleCurrentVideo(1.5)" style="padding:5px 10px;font-size:12px;">超分 1080p</button>
-        <button id="btn-vsr-2k" onclick="upscaleCurrentVideo(2.0)" style="padding:5px 10px;font-size:12px;">超分 2K</button>
-        <button id="btn-reqc" class="ghost" onclick="recheckCurrentQc()" style="padding:5px 10px;font-size:12px;">零显存 QC</button>
-        <button class="ghost" onclick="loadGallery()" style="padding:5px 10px;font-size:12px;">刷新</button>
+        <button id="btn-vsr-1080" onclick="upscaleCurrentVideo(1.5)" data-i18n="btn_vsr1080" style="padding:5px 10px;font-size:12px;">超分 1080p</button>
+        <button id="btn-vsr-2k" onclick="upscaleCurrentVideo(2.0)" data-i18n="btn_vsr2k" style="padding:5px 10px;font-size:12px;">超分 2K</button>
+        <button id="btn-reqc" class="ghost" onclick="recheckCurrentQc()" data-i18n="btn_qc" style="padding:5px 10px;font-size:12px;">零显存 QC</button>
+        <button class="ghost" onclick="loadGallery()" data-i18n="btn_refresh" style="padding:5px 10px;font-size:12px;">刷新</button>
       </div>
     </div>
 
@@ -699,14 +700,14 @@
           <div class="player-card">
             <video id="video-player" controls playsinline></video>
             <div id="qc-strip" class="qc-strip">
-              <span class="badge b-info">选择右侧成片即可播放并查看 BT.709 / 16:9 / LUFS / 24fps 质检报告</span>
+              <span class="badge b-info" data-i18n="qc_empty">选择右侧成片即可播放并查看 BT.709 / 16:9 / LUFS / 24fps 质检报告</span>
             </div>
           </div>
 
           <div class="gallery-col">
             <div class="gallery-head">
-              <span>成片库</span>
-              <span id="gallery-count" style="font-weight:400;color:var(--text-3);">0 项</span>
+              <span data-i18n="lbl_gallery">成片库</span>
+              <span id="gallery-count" style="font-weight:400;color:var(--text-3);">0</span>
             </div>
             <div id="gallery-list" class="gallery-list"></div>
           </div>
@@ -714,10 +715,10 @@
 
         <div class="log-card">
           <div class="log-head">
-            <span>实时执行日志</span>
-            <span>严格显存互斥 · 自动清场</span>
+            <span data-i18n="lbl_log">实时执行日志</span>
+            <span data-i18n="lbl_log_sub">严格显存互斥 · 自动清场</span>
           </div>
-          <div id="log-box" class="log-box">CinemaCore Studio v1.3 已就绪（Pure Distilled W4A8 · 0 LoRA · 三轴硬件自适配）。</div>
+          <div id="log-box" class="log-box">CinemaCore Studio v1.3 ready (Pure Distilled W4A8 · 0 LoRA · 3-Axis Hardware Adaptation).</div>
         </div>
       </div>
     </div>
@@ -726,10 +727,10 @@
 
 <dialog id="guide-dlg">
   <div class="dlg-head">
-    <span>CinemaCore Studio v1.3 使用手册</span>
-    <button class="ghost" onclick="document.getElementById('guide-dlg').close()">关闭</button>
+    <span data-i18n="dlg_title">CinemaCore Studio v1.3 使用手册</span>
+    <button class="ghost" onclick="document.getElementById('guide-dlg').close()" data-i18n="btn_close">关闭</button>
   </div>
-  <div id="guide-body" class="dlg-body">加载中...</div>
+  <div id="guide-body" class="dlg-body">Loading...</div>
 </dialog>
 
 <script>
@@ -825,12 +826,13 @@ function refreshWeightUI() {
   _setValBadge("v-contrast", w.optical_contrast.toFixed(2), check(Math.abs(w.optical_contrast - 1.0) > 1e-3));
 
   const sb = document.getElementById("w-summary-badge");
+  const dict = I18N[currentLang] || I18N.en;
   if (tunedCount > 0) {
     sb.className = "badge b-teal";
-    sb.textContent = `已调制 ${tunedCount} 项`;
+    sb.textContent = currentLang === "zh" ? `${dict.w_tuned} ${tunedCount} 项` : `${dict.w_tuned} (${tunedCount})`;
   } else {
     sb.className = "badge b-info";
-    sb.textContent = "纯净默认";
+    sb.textContent = dict.w_default;
   }
 }
 
@@ -843,10 +845,14 @@ function injectPreset(k) {
 function updateRouteBanner() {
   const d = parseFloat(document.getElementById("duration").value);
   const b = document.getElementById("route-banner");
-  if (d >= 11.5) {
-    b.textContent = `${d}s 原潜空间 25f 无缝长镜 · Stage-1/2 因果直传 + 渐变 LAB`;
+  if (currentLang === "zh") {
+    b.textContent = d >= 11.5
+      ? `${d}s 原潜空间 25f 无缝长镜 · Stage-1/2 因果直传 + 渐变 LAB`
+      : `${d}s 单窗原生直出 · Pure Distilled W4A8 · 0 LoRA · Native NAD`;
   } else {
-    b.textContent = `${d}s 单窗原生直出 · Pure Distilled W4A8 · 0 LoRA · Native NAD`;
+    b.textContent = d >= 11.5
+      ? `${d}s Latent 25f Seamless Long Take · Causal Stage-1/2 + Smooth LAB`
+      : `${d}s Single-Window Native · Pure Distilled W4A8 · 0 LoRA · Native NAD`;
   }
 }
 
@@ -1016,9 +1022,87 @@ async function shutdownStudio() {
   window.close();
 }
 
+const I18N = {
+  en: {
+    seg_quality: "Quality", seg_balanced: "Balanced", seg_speed: "Speed",
+    t_tier: "Tier", t_vram: "VRAM", t_ram: "RAM", t_dir: "Director",
+    btn_guide: "Guide", btn_release: "Free VRAM", btn_folder: "Outputs", btn_exit: "Exit",
+    panel_composer: "Director Studio",
+    composer_hint: "Isolated AI Director (:8089) · Expands prompt & bounded local detail weights",
+    btn_expand: "AI Direct",
+    idea_ph: "Describe your shot idea, mood, dialogue, or film look in English or Chinese...",
+    lbl_prompt: "Scene & Dialogue Prompt", lbl_prompt_hint: "Quoted English speech supported",
+    pre_daylight: "+ 2.5:1 Window", pre_night: "+ Dynamic Night", pre_matte: "+ Matte Skin", pre_headroom: "+ Headroom", btn_audit: "Physics Check",
+    lbl_duration: "Duration", lbl_delivery: "Delivery (16:9)", lbl_lighting: "Lighting", lbl_loudness: "Loudness",
+    acc_adv: "Shot Metadata & First-Frame I2V", tag_opt: "Optional",
+    lbl_title: "Shot Title", lbl_seed: "Seed (-1 random)", lbl_shot_mode: "Shot Type & Camera",
+    lbl_ff: "First-Frame Anchor (leave blank for T2V)", btn_upload: "Upload", btn_clear: "Clear",
+    acc_weights: "Bounded Local Detail Weights (0 LoRA)",
+    btn_render: "Render Shot", btn_reroll: "Reroll Seed", btn_cancel: "Stop",
+    panel_stage: "Preview & 7-Gate QC", btn_vsr1080: "1080p VSR", btn_vsr2k: "2K VSR", btn_qc: "Zero-GPU QC", btn_refresh: "Refresh",
+    qc_empty: "Select a clip on the right to preview BT.709 / 16:9 / LUFS / 24fps QC telemetry",
+    lbl_gallery: "Renders", lbl_log: "Live Execution Log", lbl_log_sub: "Strict VRAM Mutex · Auto-Drain",
+    dlg_title: "CinemaCore Studio v1.3 Documentation", btn_close: "Close",
+    status_idle: "Idle", status_running: "Rendering", status_done: "Done", status_error: "Error", status_cancelled: "Stopped",
+    w_default: "Pure Default", w_tuned: "Tuned"
+  },
+  zh: {
+    seg_quality: "画质", seg_balanced: "均衡", seg_speed: "速度",
+    t_tier: "档位", t_vram: "显存", t_ram: "内存", t_dir: "导演",
+    btn_guide: "手册", btn_release: "释放显存", btn_folder: "成片目录", btn_exit: "退出",
+    panel_composer: "导演创作台",
+    composer_hint: "本地隔离 AI 导演 (:8089) · 扩写英文实拍词并联动局部权重",
+    btn_expand: "AI 导演编排",
+    idea_ph: "用一句中文或英文描述你想拍的画面、情绪、对白或胶片质感...",
+    lbl_prompt: "画面与对白提示词", lbl_prompt_hint: "支持双引号英语对白",
+    pre_daylight: "+ 2.5:1 窗光", pre_night: "+ 夜间实景光", pre_matte: "+ 雾面肌理", pre_headroom: "+ 头顶余量", btn_audit: "物理体检",
+    lbl_duration: "时长", lbl_delivery: "交付规格 (16:9)", lbl_lighting: "光影氛围", lbl_loudness: "广电响度",
+    acc_adv: "镜头元数据与首帧图生视频", tag_opt: "可选",
+    lbl_title: "镜头标题", lbl_seed: "随机种子 (-1 随机)", lbl_shot_mode: "镜头类型与运镜",
+    lbl_ff: "首帧锚定图（留空为纯文生视频）", btn_upload: "上传", btn_clear: "清空",
+    acc_weights: "局部细节权重调制（0 LoRA 安全有界）",
+    btn_render: "开始渲染", btn_reroll: "换 Seed 重抽", btn_cancel: "暂停",
+    panel_stage: "成片预览与 7 门 QC", btn_vsr1080: "超分 1080p", btn_vsr2k: "超分 2K", btn_qc: "零显存 QC", btn_refresh: "刷新",
+    qc_empty: "选择右侧成片即可播放并查看 BT.709 / 16:9 / LUFS / 24fps 质检报告",
+    lbl_gallery: "成片库", lbl_log: "实时执行日志", lbl_log_sub: "严格显存互斥 · 自动清场",
+    dlg_title: "CinemaCore Studio v1.3 使用手册", btn_close: "关闭",
+    status_idle: "空闲待命", status_running: "渲染中", status_done: "渲染完成", status_error: "渲染失败", status_cancelled: "已暂停",
+    w_default: "纯净默认", w_tuned: "已调制"
+  }
+};
+
+function detectInitialLang() {
+  const saved = localStorage.getItem("cinemacore_lang");
+  if (saved === "en" || saved === "zh") return saved;
+  return (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+let currentLang = detectInitialLang();
+
+function applyLang(lang) {
+  currentLang = (lang === "zh") ? "zh" : "en";
+  localStorage.setItem("cinemacore_lang", currentLang);
+  document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+  const dict = I18N[currentLang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+  const ideaEl = document.getElementById("zh-idea");
+  if (ideaEl) ideaEl.placeholder = dict.idea_ph;
+  const lb = document.getElementById("btn-lang");
+  if (lb) lb.textContent = currentLang === "zh" ? "EN" : "中文";
+  refreshWeightUI();
+  updateRouteBanner();
+}
+
+function toggleLang() {
+  applyLang(currentLang === "zh" ? "en" : "zh");
+  pollStatus();
+}
+
 async function openGuide() {
-  const r = await fetch("/api/guide").then(x => x.json());
-  document.getElementById("guide-body").textContent = r.markdown || "暂无手册内容";
+  const r = await fetch(`/api/guide?lang=${currentLang}`).then(x => x.json());
+  document.getElementById("guide-body").textContent = r.markdown || "No guide available";
   document.getElementById("guide-dlg").showModal();
 }
 
@@ -1166,7 +1250,8 @@ async function pollStatus() {
     document.getElementById("hw-gpu").textContent = `${g.util_pct}% ${g.temp_c}°C`;
     document.getElementById("hw-vram").textContent = `${(g.vram_used_mb/1024).toFixed(1)}/${(g.vram_total_mb/1024).toFixed(0)}G`;
     document.getElementById("hw-ram").textContent = `${ram.free_gb}G`;
-    const mTag = dir.model_file ? (dir.model_file.includes("v13") ? "v13" : "就绪") : "未装";
+    const dict = I18N[currentLang] || I18N.en;
+    const mTag = dir.model_file ? (dir.model_file.includes("v13") ? "v13" : (currentLang === "zh" ? "就绪" : "Ready")) : (currentLang === "zh" ? "未装" : "N/A");
     document.getElementById("hw-dir").textContent = dir.running ? `:${dir.port}` : mTag;
 
     const pill = document.getElementById("job-pill");
@@ -1179,7 +1264,7 @@ async function pollStatus() {
     document.getElementById("btn-cancel").disabled = !running;
     pill.className = "badge " + (running ? "b-warn" : (j.status === "done" ? "b-pass" : (j.status === "error" ? "b-fail" : "b-info")));
     const elap = running && j.started_at ? ` ${Math.round(Date.now()/1000 - j.started_at)}s` : "";
-    pill.textContent = running ? `渲染中${elap}` : (j.status === "done" ? "渲染完成" : (j.status === "error" ? "渲染失败" : (j.status === "cancelled" ? "已暂停" : "空闲待命")));
+    pill.textContent = running ? `${dict.status_running}${elap}` : (j.status === "done" ? dict.status_done : (j.status === "error" ? dict.status_error : (j.status === "cancelled" ? dict.status_cancelled : dict.status_idle)));
 
     if (j.logs && j.logs.length) {
       const lb = document.getElementById("log-box");
@@ -1193,6 +1278,7 @@ async function pollStatus() {
   } catch (e) {}
 }
 
+applyLang(currentLang);
 refreshWeightUI();
 updateRouteBanner();
 loadGallery();
