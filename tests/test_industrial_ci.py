@@ -119,7 +119,8 @@ class TestIndustrialPipelineCI(unittest.TestCase):
                 + 0.3 * np.sin(2.0 * np.pi * 440.0 * t)
                 + 0.2 * np.sin(2.0 * np.pi * 880.0 * t)
             )
-            sig = (sig * 0.0045).astype(np.float32)
+            # Normal quiet vocal-range tone (~-36 LUFS) -> hits -16 / -22 LUFS targets cleanly
+            sig = (sig * 0.045).astype(np.float32)
             stereo = np.stack([sig, sig], axis=-1)
             in_wav = tdir / "quiet_in.wav"
             sf.write(str(in_wav), stereo, sr, subtype="PCM_24")
@@ -139,6 +140,13 @@ class TestIndustrialPipelineCI(unittest.TestCase):
             self.assertGreaterEqual(amb_rep["output_lufs"], -24.5)
             self.assertLessEqual(amb_rep["output_lufs"], -19.5)
             self.assertLessEqual(amb_rep["output_tp_dbfs"], -1.0)
+
+            # Verify V2 noise-floor gain clamp on near-silent input (~-56 LUFS) prevents hiss blowup
+            nf_wav = tdir / "noise_floor_in.wav"
+            sf.write(str(nf_wav), (stereo * 0.1).astype(np.float32), sr, subtype="PCM_24")
+            nf_rep = master_audio_broadcast_wav(nf_wav, tdir / "nf_out.wav", mode="ambient")
+            self.assertTrue(nf_rep.get("gain_clamped", False))
+            self.assertLessEqual(nf_rep.get("applied_gain_db", 0.0), 15.1)
 
             # 2) Synthesize a 48-frame (2.0s @ 24fps) 1280x704 smoothly panning sinusoidal scene (non-boiling)
             yy, xx = np.mgrid[0:704, 0:1280].astype(np.float32)

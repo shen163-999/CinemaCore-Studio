@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CinemaCore Studio v1.3 Standalone 3-Axis Hardware & Strategy Adapter.
+"""CinemaCore Studio v2.0 Dynamic Standalone 3-Axis Hardware & Strategy Adapter.
 
 Zero external dependencies (Python 3.10+ stdlib only). Works on Windows & Linux BEFORE
 installing PyTorch or downloading 40+ GB of weights.
@@ -636,8 +636,8 @@ def build_engine_config_dict(probe: HardwareProbe, plan: AdaptationPlan, root: P
         "models": {
             "loras": {},
             "ltx25": {
-                "active_transformer": "models/ltx25/ltx25_distilled_w4a8.safetensors",
-                "distilled_w4a8": "models/ltx25/ltx25_distilled_w4a8.safetensors",
+                "active_transformer": "models/ltx25/ltx25_distilled_v2_dehydrated.safetensors",
+                "distilled_w4a8": "models/ltx25/ltx25_distilled_v2_dehydrated.safetensors",
                 "distilled_int8": "models/ltx25/ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors",
                 "gemma4_dir": "models/ltx25/gemma4-12b-ltx-v1",
                 "gemma4_ckpt": "models/ltx25/gemma4-12b-ltx-v1/gemma4-12b-ltx-v1_int8_convrot.safetensors",
@@ -654,7 +654,7 @@ def build_engine_config_dict(probe: HardwareProbe, plan: AdaptationPlan, root: P
                 "default_video_vae": plan.default_video_vae,
                 "slots": {
                     "primary_acting": {
-                        "checkpoint": "models/ltx25/ltx25_distilled_w4a8.safetensors",
+                        "checkpoint": "models/ltx25/ltx25_distilled_v2_dehydrated.safetensors",
                         "budget_mb": plan.transformer_budget_mb,
                         "num_inference_steps": 8,
                         "stage2_steps": 3,
@@ -668,7 +668,7 @@ def build_engine_config_dict(probe: HardwareProbe, plan: AdaptationPlan, root: P
                         "use_distilled_sigmas": True,
                     },
                     "fast_distilled": {
-                        "checkpoint": "models/ltx25/ltx25_distilled_w4a8.safetensors",
+                        "checkpoint": "models/ltx25/ltx25_distilled_v2_dehydrated.safetensors",
                         "budget_mb": plan.transformer_budget_mb,
                         "num_inference_steps": 8,
                         "stage2_steps": 3,
@@ -835,7 +835,7 @@ def render_html_report(probe: HardwareProbe, plan: AdaptationPlan, out_html: Opt
         msgs = "<li class='ok'>全部硬件与系统检查项通过，可直接一键部署运行！</li>"
 
     doc = f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>CinemaCore v1.3 硬件自适配体检报告</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CinemaCore v2.0 Dynamic 硬件自适配体检报告</title>
 <style>
 body{{background:#0b0e14;color:#e8edf7;font-family:"Segoe UI","Microsoft YaHei",sans-serif;margin:0;padding:24px;}}
 .wrap{{max-width:980px;margin:0 auto;}}
@@ -855,7 +855,7 @@ ul{{margin:8px 0 0;padding-left:20px;line-height:1.7;}}
 .err{{color:#fca5a5;}} .warn{{color:#fde68a;}} .ok{{color:#86efac;}}
 </style></head><body><div class="wrap">
 <div class="card">
-  <h2 style="margin:0 0 10px;">CinemaCore Studio v1.3 · 三轴硬件自适配诊断报告</h2>
+  <h2 style="margin:0 0 10px;">CinemaCore Studio v2.0 Dynamic · 三轴硬件自适配诊断报告</h2>
   <span class="badge {status_cls}">{html.escape(status_txt)}</span>
   <div class="grid">
     <div class="kv"><small>GPU 与架构</small><b>{html.escape(probe.gpu_name)}</b><small>{html.escape(plan.gpu_arch_label)} · CUDA {html.escape(plan.torch_cuda_tag)}</small></div>
@@ -913,7 +913,7 @@ def verify_installed_env() -> Dict[str, Any]:
 
 def _print_console_summary(probe: HardwareProbe, plan: AdaptationPlan) -> None:
     print("=" * 74)
-    print("  CinemaCore Studio v1.3 · Standalone 3-Axis Hardware & Strategy Adapter")
+    print("  CinemaCore Studio v2.0 Dynamic · Standalone 3-Axis Hardware & Strategy Adapter")
     print("=" * 74)
     print(f"  GPU        : {probe.gpu_name} ({plan.gpu_arch_label}) | VRAM {probe.vram_total_gib} GiB (free {probe.vram_free_gib} GiB)")
     print(f"  RAM / Swap : {probe.ram_total_gib} GiB RAM | Commit Limit {probe.commit_limit_gib} GiB | CPU {probe.cpu_cores} threads")
@@ -935,7 +935,7 @@ def _print_console_summary(probe: HardwareProbe, plan: AdaptationPlan) -> None:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="CinemaCore v1.3 Standalone 3-Axis Hardware & Strategy Adapter")
+    ap = argparse.ArgumentParser(description="CinemaCore v2.0 Dynamic Standalone 3-Axis Hardware & Strategy Adapter")
     ap.add_argument("--strategy", choices=["quality", "balanced", "speed"], default="balanced")
     ap.add_argument("--install-mode", choices=["convert_int8", "direct_w4a8"], default="convert_int8")
     ap.add_argument("--interactive", action="store_true", help="Prompt user interactively to choose quality/balanced/speed")

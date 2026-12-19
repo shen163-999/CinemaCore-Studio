@@ -202,7 +202,7 @@ class TestHardwareAdaptation10Scenarios(unittest.TestCase):
         self.assertTrue(cfg_dict["director"]["strict_vram_mutex"])
         self.assertIn("loras", cfg_dict["models"])
         self.assertEqual(cfg_dict["models"]["ltx25"]["default_video_vae"], pl_dir.default_video_vae)
-        self.assertEqual(cfg_dict["models"]["ltx25"]["distilled_w4a8"], "models/ltx25/ltx25_distilled_w4a8.safetensors")
+        self.assertEqual(cfg_dict["models"]["ltx25"]["distilled_w4a8"], "models/ltx25/ltx25_distilled_v2_dehydrated.safetensors")
 
         # Verify ffprobe derivation NEVER mutates parent directories containing 'ffmpeg'
         p_ff = _mk_probe(gpu_name="NVIDIA GeForce RTX 4070", cc=(8, 9), vram_gib=12.0, ram_gib=32.0)
@@ -232,7 +232,7 @@ class TestHardwareAdaptation10Scenarios(unittest.TestCase):
             self.assertIn("strict_vram_mutex: true", txt)
 
             html = render_html_report(p55, pl_dir)
-            self.assertIn("CinemaCore Studio v1.3", html)
+            self.assertIn("CinemaCore Studio v2.0 Dynamic", html)
             self.assertIn("RTX 4070", html)
 
     def test_11_manifest_zero_404_mirror_routing_and_multithread_downloader(self) -> None:
