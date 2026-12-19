@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 echo "============================================================"
-echo " CinemaCore Studio v1.3 - One-Click Setup and Launch"
+echo " CinemaCore Studio v2.0 Dynamic - One-Click Setup and Launch"
 echo "============================================================"
 
 if ! command -v python3 >/dev/null 2>&1; then

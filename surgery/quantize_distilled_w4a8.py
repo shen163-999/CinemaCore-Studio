@@ -53,8 +53,18 @@ def _encode_comfy_quant_tensor(raw_bytes: bytes) -> torch.Tensor:
     return torch.tensor(list(raw_bytes), dtype=torch.uint8)
 
 
+V2_KEEP_108_PATH = Path(__file__).resolve().parent / "v2_keep_int8_108.json"
+
+
+def _load_v2_keep_int8_set() -> Set[str]:
+    if not V2_KEEP_108_PATH.is_file():
+        raise FileNotFoundError(f"Missing V2 dehydration keep-list: {V2_KEEP_108_PATH}")
+    data = json.loads(V2_KEEP_108_PATH.read_text(encoding="utf-8"))
+    return set(data["keep_int8_keys"])
+
+
 def _target_is_int8_plan_b_plus(base_key: str) -> bool:
-    """Plan B+: 384 attn1/attn2 + 12 Block 42..47 video ff kept INT8 ConvRot (396); 948 W4A8."""
+    """Legacy v1.3 Plan B+: 384 attn1/attn2 + 12 Block 42..47 video ff kept INT8 ConvRot (396); 948 W4A8."""
     m = BLOCK_RE.search(base_key)
     if not m:
         return True
@@ -72,6 +82,7 @@ def quantize_distilled_plan_b_plus(
     *,
     src_path: str | Path | None = None,
     dst_path: str | Path | None = None,
+    recipe: str = "v2_dehydrated",
     dry_run: bool = False,
     remove_src: bool = False,
 ) -> Dict[str, object]:
@@ -81,20 +92,23 @@ def quantize_distilled_plan_b_plus(
     default_src = ltx.get("distilled_int8") or (CINEMACORE_ROOT / "models" / "ltx25" / "ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors")
     dist_p = Path(src_path or default_src)
     w4a8_ref_p = Path(ltx["w4a8_planB"]) if ltx.get("w4a8_planB") else Path("")
+    default_name = "ltx25_distilled_v2_dehydrated.safetensors" if recipe == "v2_dehydrated" else "ltx25_distilled_w4a8.safetensors"
     out_path = (
         CINEMACORE_ROOT / "tmp" / "dryrun_distilled_w4a8.safetensors"
         if dry_run
-        else Path(dst_path or ltx.get("distilled_w4a8") or (CINEMACORE_ROOT / "models" / "ltx25" / "ltx25_distilled_w4a8.safetensors"))
+        else Path(dst_path or (CINEMACORE_ROOT / "models" / "ltx25" / default_name))
     )
 
     if not dist_p.is_file():
         raise FileNotFoundError(f"Missing intact distilled INT8 source checkpoint: {dist_p}")
 
+    v2_keep_set: Set[str] = _load_v2_keep_int8_set() if recipe == "v2_dehydrated" else set()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     proc = psutil.Process(os.getpid())
     peak_ram_gib = 0.0
 
     stats: Dict[str, object] = {
+        "recipe": recipe,
         "source": str(dist_p),
         "target": str(out_path),
         "dry_run": dry_run,
@@ -112,8 +126,10 @@ def quantize_distilled_plan_b_plus(
                 if "format" in raw_ref.metadata:
                     base_meta["format"] = raw_ref.metadata["format"]
         base_meta["wan2gp_modified"] = (
-            "CinemaCore v2 Pure Distilled W4A8 Plan B+ (1:1 from ltx-2.5-22b-distilled_int8_convrot, "
-            "396 INT8 ConvRot + 948 asym_w4a8_int8, zero Dev/LoRA contamination, mmgp#32 monotonic)."
+            "CinemaCore v2.0 Layer-3 Dehydrated W4A8 (1:1 from ltx-2.5-22b-distilled_int8_convrot, "
+            "108 W8A16 INT8 ConvRot + 1,236 asym_w4a8_int8 = 11.50 GiB, full audio tower preserved, mmgp#32 monotonic)."
+            if recipe == "v2_dehydrated"
+            else "CinemaCore v1.3 Pure Distilled W4A8 Plan B+ (396 INT8 ConvRot + 948 asym_w4a8_int8, mmgp#32 monotonic)."
         )
 
         writer = StreamingSafeTensorsWriter(out_path, metadata=base_meta)
@@ -138,7 +154,8 @@ def quantize_distilled_plan_b_plus(
         for idx, base in enumerate(quant_bases):
             if not _in_scope(base):
                 continue
-            if _target_is_int8_plan_b_plus(base):
+            keep_int8 = (base in v2_keep_set) if recipe == "v2_dehydrated" else _target_is_int8_plan_b_plus(base)
+            if keep_int8:
                 # 100% lossless raw-byte passthrough of INT8 ConvRot
                 for suf in (".weight", ".weight_scale", ".comfy_quant"):
                     rb, dt, sh = raw_dist.read_raw(base + suf)
@@ -198,12 +215,13 @@ def quantize_distilled_plan_b_plus(
         stats["output"] = fin
 
     if not dry_run:
-        assert stats["passthrough_int8_layers"] == 396, f"Expected 396 INT8, got {stats['passthrough_int8_layers']}"
-        assert stats["quantized_w4a8_layers"] == 948, f"Expected 948 W4A8, got {stats['quantized_w4a8_layers']}"
+        exp_i8, exp_w4, min_gib = (108, 1236, 10.8) if recipe == "v2_dehydrated" else (396, 948, 12.0)
+        assert stats["passthrough_int8_layers"] == exp_i8, f"Expected {exp_i8} INT8, got {stats['passthrough_int8_layers']}"
+        assert stats["quantized_w4a8_layers"] == exp_w4, f"Expected {exp_w4} W4A8, got {stats['quantized_w4a8_layers']}"
         mono = verify_safetensors_monotonic(out_path)
         assert mono["monotonic"], f"mmgp#32 monotonic check failed: {mono}"
         out_gib = out_path.stat().st_size / (1024 ** 3)
-        assert out_gib >= 12.0, f"Unexpectedly small W4A8 output ({out_gib:.2f} GiB); refusing to mark complete"
+        assert out_gib >= min_gib, f"Unexpectedly small W4A8 output ({out_gib:.2f} GiB); refusing to mark complete"
         manifest_p = out_path.parent / "distilled_w4a8_manifest.json"
         manifest_p.write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[QuantizeDistilled] Manifest saved: {manifest_p}")
@@ -219,15 +237,17 @@ def quantize_distilled_plan_b_plus(
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Convert official LTX-2.5 distilled INT8 checkpoint to CinemaCore Plan B+ W4A8")
+    ap = argparse.ArgumentParser(description="Convert official LTX-2.5 distilled INT8 checkpoint to CinemaCore V2.0 Dehydrated W4A8 (11.50 GiB)")
     ap.add_argument("--src", default=None, help="Path to source distilled INT8 safetensors")
     ap.add_argument("--dst", default=None, help="Path to destination W4A8 safetensors")
+    ap.add_argument("--recipe", choices=["v2_dehydrated", "v13_plan_b_plus"], default="v2_dehydrated", help="Quantization recipe (default: v2_dehydrated 11.50 GiB)")
     ap.add_argument("--dry-run", action="store_true", help="Test conversion on 3 blocks only")
     ap.add_argument("--remove-src", action="store_true", help="Delete source INT8 checkpoint AFTER full monotonic & layer-count verification")
     args = ap.parse_args()
     quantize_distilled_plan_b_plus(
         src_path=args.src,
         dst_path=args.dst,
+        recipe=args.recipe,
         dry_run=args.dry_run,
         remove_src=args.remove_src,
     )

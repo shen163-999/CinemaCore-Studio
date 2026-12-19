@@ -693,7 +693,6 @@ def master_audio_broadcast_wav(
 
     is_amb = str(mode).lower() == "ambient"
     target_i = -22.0 if is_amb else -16.0
-    max_gain = 36.0 if is_amb else 42.0
 
     # Measure integrated LUFS & True Peak via ebur128
     res = subprocess.run(
@@ -704,6 +703,14 @@ def master_audio_broadcast_wav(
     m_tp = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS", res.stderr)
     in_i = float(m_i[-1]) if m_i else -75.0
     in_tp = float(m_tp[-1]) if m_tp else -75.0
+
+    # Noise-floor-aware gain clamp:
+    # - Near-silent stems (<-54 LUFS) strictly capped at +15 dB so background hiss is NEVER blasted!
+    # - Normal LTX-2.5 stems (-38..-52 LUFS) capped safely at +22 dB (ambient) / +30 dB (dialogue).
+    if in_i < -54.0:
+        max_gain = 15.0
+    else:
+        max_gain = 22.0 if is_amb else 30.0
 
     if in_i <= -72.0:
         af = "aresample=48000"

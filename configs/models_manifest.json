@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "description": "CinemaCore Studio v1.3 Verified Model Manifest (Zero-404 Per-File Mirror Routing: ModelScope for Qwen3, hf-mirror.com for LTX-2.5/FlashVSR, GitHub Raw for posi_prompt.pth)",
+  "description": "CinemaCore Studio v2.0 Dynamic Verified Model Manifest (Zero-404 Per-File Mirror Routing: ModelScope for Qwen3, hf-mirror.com for LTX-2.5/FlashVSR, GitHub Raw for posi_prompt.pth)",
   "mirrors": {
     "modelscope": "https://www.modelscope.cn/models",
     "hf_mirror": "https://hf-mirror.com",
     "huggingface": "https://huggingface.co"
   },
   "disk_requirements_gib": {
-    "direct_w4a8": 50.0,
-    "convert_int8": 60.0
+    "direct_w4a8": 48.0,
+    "convert_int8": 58.0
   },
   "groups": {
     "ltx25_core": {
@@ -136,7 +136,7 @@
     },
     "ltx25_transformer_convert_int8": {
       "required_for_mode": "convert_int8",
-      "description": "Official LTX-2.5 Distilled INT8 ConvRot (18.15 GiB) -> locally quantized to Pure Distilled Plan B+ W4A8 (~13.4 GiB) via surgery/quantize_distilled_w4a8.py (requires >= 60 GiB free disk)",
+      "description": "Official LTX-2.5 Distilled INT8 ConvRot (18.15 GiB) -> locally quantized in 1 streaming pass to V2.0 Dehydrated W4A8 (11.50 GiB: 108 W8A16 INT8 + 1,236 W4A8) via surgery/quantize_distilled_w4a8.py (requires >= 58 GiB free disk)",
       "files": [
         {
           "id": "distilled_int8",
@@ -151,17 +151,17 @@
     },
     "ltx25_transformer_direct_w4a8": {
       "required_for_mode": "direct_w4a8",
-      "description": "Custom pre-quantized Pure Distilled Plan B+ W4A8 checkpoint (~13.4 GiB, supply your mirror URL via --w4a8-url; requires >= 50 GiB free disk)",
+      "description": "Custom pre-quantized V2.0 Dehydrated W4A8 checkpoint (11.50 GiB, supply your mirror URL via --w4a8-url; requires >= 48 GiB free disk)",
       "files": [
         {
           "id": "distilled_w4a8",
-          "dest": "models/ltx25/ltx25_distilled_w4a8.safetensors",
+          "dest": "models/ltx25/ltx25_distilled_v2_dehydrated.safetensors",
           "hf_repo": null,
           "hf_path": null,
           "ms_repo": null,
           "ms_path": null,
           "direct_urls": [],
-          "approx_gb": 13.40
+          "approx_gb": 11.50
         }
       ]
     },

@@ -17,8 +17,13 @@ projects/
 
 # Machine-specific generated config & hardware diagnostic reports
 configs/engine.yaml
+configs/paths.json
 compat_report.*
 *.qc.json
+*.sqlite
+archives_works/
+release_assets_v2/
+docs_v2_media/
 
 # Large binary media & checkpoints
 *.safetensors
@@ -26,6 +31,7 @@ compat_report.*
 *.ckpt
 *.pth
 *.pt
+!commander/weights/commander_mlp.pt
 *.mp4
 *.mkv
 *.mov

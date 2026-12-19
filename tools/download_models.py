@@ -35,7 +35,7 @@ if str(REPO_ROOT) not in sys.path:
 from adapter.cinemacore_adapter import probe_network_mirrors
 
 MANIFEST_PATH = REPO_ROOT / "configs" / "models_manifest.json"
-USER_AGENT = "CinemaCore-Downloader/1.3"
+USER_AGENT = "CinemaCore-Downloader/2.0"
 MULTITHREAD_MIN_BYTES = 64 * 1024 * 1024  # 64 MiB threshold for parallel Range chunks
 
 
@@ -322,7 +322,7 @@ def collect_download_plan(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="CinemaCore Studio v1.3 High-Speed Domestic/Global Model Downloader")
+    ap = argparse.ArgumentParser(description="CinemaCore Studio v2.0 Dynamic High-Speed Domestic/Global Model Downloader")
     ap.add_argument("--mode", choices=["convert_int8", "direct_w4a8"], default="convert_int8")
     ap.add_argument("--source", choices=["auto", "modelscope", "hf-mirror", "huggingface"], default="auto")
     ap.add_argument("--workers", type=int, default=8, help="Concurrent HTTP Range download threads for large files (default: 8)")
@@ -381,7 +381,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         _download_with_resume(urls, dest, f["id"], workers=args.workers)
 
     if args.mode == "convert_int8":
-        w4a8_dst = REPO_ROOT / "models" / "ltx25" / "ltx25_distilled_w4a8.safetensors"
+        w4a8_dst = REPO_ROOT / "models" / "ltx25" / "ltx25_distilled_v2_dehydrated.safetensors"
         int8_src = REPO_ROOT / "models" / "ltx25" / "ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors"
         if not w4a8_dst.is_file() and int8_src.is_file():
             venv_py = (
@@ -393,12 +393,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             cmd = [
                 py_exe,
                 str(REPO_ROOT / "surgery" / "quantize_distilled_w4a8.py"),
+                "--recipe", "v2_dehydrated",
                 "--src", str(int8_src),
                 "--dst", str(w4a8_dst),
             ]
             if args.remove_src_after_convert:
                 cmd.append("--remove-src")
-            print("[download] Running verified local INT8 -> Plan B+ W4A8 conversion...", flush=True)
+            print("[download] Running verified local INT8 -> V2.0 Dehydrated W4A8 (11.50 GiB) conversion...", flush=True)
             subprocess.check_call(cmd, cwd=str(REPO_ROOT))
 
     print("[download] All requested model assets are ready.")

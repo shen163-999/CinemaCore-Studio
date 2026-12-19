@@ -4,7 +4,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ============================================================
-echo  CinemaCore Studio v1.3 - One-Click Setup and Launch
+echo  CinemaCore Studio v2.0 Dynamic - One-Click Setup and Launch
 echo ============================================================
 echo.
 
@@ -30,6 +30,6 @@ if errorlevel 1 (
 )
 
 echo.
-echo Starting CinemaCore Studio v1.3...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0apps\launch_studio.ps1"
+echo Starting CinemaCore Studio v2.0 Dynamic...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0web_v2\launch_v2_studio.ps1"
 endlocal

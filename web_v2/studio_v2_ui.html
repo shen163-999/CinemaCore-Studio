@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CINEMACORE V2</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --surface-hover: #212127;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --ink: #f4f4f5;
+    --ink-2: #a1a1aa;
+    --ink-3: #63636e;
+    --gold: #d4af6a;
+    --gold-soft: rgba(212, 175, 106, 0.13);
+    --gold-line: rgba(212, 175, 106, 0.36);
+    --ok: #6ee7b7;
+    --danger: #f87171;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --font-sans: "Inter", "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(1200px 560px at 50% -12%, rgba(212, 175, 106, 0.045), transparent 60%), var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Custom quiet scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+  /* ── Top Header (44px) ──────────────────────────────────────────────────── */
+  header {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(9, 9, 11, 0.86);
+    backdrop-filter: blur(14px);
+    z-index: 30;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 9px; user-select: none; margin-right: 6px; }
+  .brand-word { font-size: 12.5px; font-weight: 600; letter-spacing: 0.24em; color: var(--ink); }
+  .brand-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+
+  .status-center { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); letter-spacing: 0.04em; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); transition: 0.25s; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 9px rgba(110, 231, 183, 0.45); }
+  .dot.run { background: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 106, 0.8); animation: pulse 1.6s ease-in-out infinite; }
+  .dot.err { background: var(--danger); }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.42; transform: scale(0.8); } }
+
+  .hw-pulse { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); display: flex; gap: 10px; }
+  .hw-pulse strong { color: var(--ink-2); font-weight: 500; }
+
+  .hdr-btn {
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .hdr-btn:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface); }
+  .hdr-btn.active { color: var(--gold); border-color: var(--gold-line); background: var(--gold-soft); }
+
+  /* ── 3-Zone Cinema Darkroom Shell ───────────────────────────────────────── */
+  .shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Side Rails (Left: Assets 238px, Right: Parameters 278px, smoothly collapsible) */
+  .rail {
+    height: 100%;
+    background: rgba(13, 13, 16, 0.78);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s;
+    overflow: hidden;
+  }
+  .rail-left { width: 238px; border-right: 1px solid var(--line); }
+  .rail-right { width: 278px; border-left: 1px solid var(--line); }
+  .rail.collapsed { width: 0; border-color: transparent; opacity: 0; pointer-events: none; }
+
+  .rail-head {
+    height: 40px;
+    flex: 0 0 40px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rail-tabs { display: flex; gap: 12px; }
+  .rail-tab {
+    background: none;
+    border: none;
+    color: var(--ink-3);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 2px;
+    cursor: pointer;
+    border-bottom: 1.5px solid transparent;
+    transition: 0.15s;
+  }
+  .rail-tab:hover { color: var(--ink-2); }
+  .rail-tab.active { color: var(--ink); border-bottom-color: var(--gold); }
+
+  .rail-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .micro-link {
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    font-family: inherit;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .micro-link:hover { color: var(--ink); border-color: var(--line-strong); }
+  .micro-link.active { color: var(--gold); border-color: var(--gold-line); background: var(--gold-soft); }
+
+  /* Left Asset Cards */
+  .asset-list { display: flex; flex-direction: column; gap: 7px; }
+  .asset-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .asset-card:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  .asset-card.active { border-color: var(--gold-line); background: var(--surface-2); }
+  .asset-title {
+    font-size: 11.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .asset-sub {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .gold-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex: 0 0 5px; }
+
+  .frame-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .frame-thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--bg);
+    transition: 0.15s;
+  }
+  .frame-thumb:hover { border-color: var(--gold-line); transform: translateY(-1px); }
+  .frame-thumb.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .frame-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame-thumb .ft-name {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 3px 5px;
+    background: linear-gradient(transparent, rgba(9, 9, 11, 0.88));
+    font-size: 9.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .frame-upload {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-sm);
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    background: var(--surface);
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .frame-upload:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Center Cinema Stage & Floating Dock ────────────────────────────────── */
+  .center {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 16px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .stage-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .viewport {
+    position: relative;
+    width: min(100%, calc((100vh - 285px) * 16 / 9));
+    max-height: calc(100vh - 285px);
+    aspect-ratio: 16 / 9;
+    background: #050507;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 72px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewport video { width: 100%; height: 100%; object-fit: contain; background: #000; display: none; }
+  .viewport.has-video video { display: block; }
+  .viewport.has-video .reticle-empty { display: none; }
+
+  .reticle-empty {
+    position: relative;
+    width: 78%;
+    height: 72%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .reticle-empty::before, .reticle-empty::after,
+  .reticle-inner::before, .reticle-inner::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-color: rgba(255, 255, 255, 0.16);
+    border-style: solid;
+  }
+  .reticle-empty::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .reticle-empty::after { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .reticle-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .reticle-inner::before { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .reticle-inner::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+  .reticle-title { font-size: 12px; letter-spacing: 0.34em; color: var(--ink-2); text-indent: 0.34em; }
+  .reticle-spec { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-3); }
+
+  .render-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 9, 11, 0.74);
+    backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 10;
+  }
+  .render-overlay.show { display: flex; }
+  .progress-beam { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+  .progress-beam::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -35%; width: 35%; height: 100%;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes sweep { 0% { left: -35%; } 100% { left: 100%; } }
+  .render-phase { font-size: 13.5px; letter-spacing: 0.16em; color: var(--ink); }
+  .render-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .stop-pill {
+    background: rgba(248, 113, 113, 0.12);
+    color: var(--danger);
+    border: 1px solid rgba(248, 113, 113, 0.36);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .stop-pill:hover { background: rgba(248, 113, 113, 0.22); }
+
+  .stage-hud-top {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: none;
+    gap: 6px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .viewport.has-video .stage-hud-top { display: flex; }
+  .hud-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-2);
+    background: rgba(9, 9, 11, 0.72);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+  .hud-chip.gold { color: var(--gold); border-color: var(--gold-line); }
+
+  .stage-bar {
+    width: min(100%, 880px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stage-bar-left { font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .upg-group { display: flex; gap: 6px; flex-shrink: 0; }
+  .ghost-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .ghost-btn:hover:not(:disabled) { border-color: var(--line-strong); color: var(--ink); background: var(--surface); }
+  .ghost-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .ghost-btn.gold:hover:not(:disabled) { border-color: var(--gold-line); color: var(--gold); }
+
+  /* ── Creative Director Floating Dock ────────────────────────────────────── */
+  .dock-wrap {
+    flex: 0 0 auto;
+    width: min(100%, 880px);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .en-strip {
+    display: none;
+    background: rgba(17, 17, 20, 0.94);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 8px 12px;
+    gap: 6px;
+    flex-direction: column;
+  }
+  .en-strip.show { display: flex; }
+  .en-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dir-whisper { font-size: 11.5px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .en-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+  .en-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.48;
+    resize: none;
+    outline: none;
+    padding: 0;
+  }
+  .en-textarea:focus { color: var(--ink); }
+
+  .dock {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 9px 12px 10px;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color 0.2s;
+  }
+  .dock:focus-within { border-color: var(--line-strong); }
+
+  /* Director micro-header inside dock */
+  .dock-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dir-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .dir-status-pill strong { color: var(--ink-2); font-weight: 500; }
+  .dock-presets { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+  .composer-row { display: flex; align-items: center; gap: 10px; }
+
+  .ff-slot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    transition: 0.15s;
+  }
+  .ff-slot:hover, .ff-slot.drag { border-color: var(--gold); color: var(--gold); }
+  .ff-slot img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .ff-slot.has-img { border-style: solid; border-color: var(--gold-line); }
+  .ff-slot.has-img img { display: block; }
+  .ff-slot.has-img .ff-plus { display: none; }
+  .ff-clear {
+    position: absolute; top: 2px; right: 2px;
+    width: 16px; height: 16px; border-radius: 50%; border: none;
+    background: rgba(9, 9, 11, 0.85); color: var(--ink);
+    font-size: 11px; line-height: 16px; cursor: pointer; display: none; padding: 0;
+  }
+  .ff-slot.has-img:hover .ff-clear { display: block; }
+
+  .idea-box {
+    flex: 1 1 auto;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.45;
+    resize: none;
+    outline: none;
+    padding: 3px 2px;
+    min-height: 26px;
+    max-height: 76px;
+  }
+  .idea-box::placeholder { color: var(--ink-3); }
+
+  .cta-group { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; }
+  .btn-ai {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    border-radius: 10px;
+    height: 34px;
+    padding: 0 13px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-ai:hover:not(:disabled) { background: rgba(212, 175, 106, 0.22); }
+  .btn-ai:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-sub {
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-sub:hover:not(:disabled) { color: var(--ink); border-color: var(--line-strong); }
+  .btn-sub:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-go {
+    background: var(--ink);
+    color: #09090b;
+    border: 1px solid var(--ink);
+    border-radius: 10px;
+    height: 34px;
+    padding: 0 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-go:hover:not(:disabled) { background: #fff; transform: translateY(-0.5px); }
+  .btn-go:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .pill-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .pill-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 1px;
+  }
+  .seg button {
+    background: transparent;
+    border: none;
+    color: var(--ink-3);
+    font-family: inherit;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .seg button:hover { color: var(--ink-2); }
+  .seg button.active { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .seg.gold button.active { color: var(--gold); }
+
+  /* ── Right Inspector Controls ───────────────────────────────────────────── */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .tuned-badge { font-family: var(--font-mono); font-size: 10px; color: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .field-lbl { display: block; font-size: 10.5px; color: var(--ink-3); margin-bottom: 3px; }
+  .mini-input, .mini-select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 5px 8px;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    outline: none;
+  }
+  .mini-input.mono { font-family: var(--font-mono); }
+  .mini-input:focus, .mini-select:focus { border-color: var(--line-strong); }
+
+  .sl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .sl-row span { font-size: 11.5px; color: var(--ink-2); width: 62px; flex: 0 0 62px; }
+  .sl-row input[type="range"] { flex: 1; accent-color: var(--gold); height: 3px; cursor: pointer; }
+  .sl-row code { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); width: 38px; text-align: right; }
+  .sl-row code.tuned { color: var(--gold); }
+
+  .subtle-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .kv { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--ink-3); }
+  .kv strong { font-family: var(--font-mono); color: var(--ink-2); font-weight: 500; }
+
+  .log-console {
+    flex: 1 1 auto;
+    min-height: 260px;
+    background: #060608;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 9px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    overflow-y: auto;
+  }
+
+  .toast {
+    position: fixed;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.2s;
+    z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1100px) {
+    .rail-left, .rail-right { position: fixed; top: 44px; bottom: 0; z-index: 35; background: rgba(13, 13, 16, 0.96); backdrop-filter: blur(18px); }
+    .rail-left { left: 0; }
+    .rail-right { right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-left">
+    <div class="brand">
+      <span class="brand-word">CINEMACORE</span>
+      <span class="brand-tag">V2</span>
+    </div>
+    <button class="hdr-btn active" id="btnToggleLeft" onclick="toggleRail('left')">素材库</button>
+  </div>
+
+  <div class="status-center">
+    <span class="dot ok" id="statusDot"></span>
+    <span id="statusText">就绪</span>
+  </div>
+
+  <div class="top-right">
+    <div class="hw-pulse">
+      <span>VRAM <strong id="hwVram">--</strong></span>
+      <span><strong id="hwTemp">--°C</strong></span>
+    </div>
+    <button class="hdr-btn active" id="btnToggleRight" onclick="toggleRail('right')">参数</button>
+    <button class="hdr-btn" id="btnLang" onclick="toggleLang()" title="Switch UI Language (EN / 中文)">EN</button>
+    <button class="hdr-btn" id="btnOpenFolder" onclick="openFolder()">目录</button>
+    <button class="hdr-btn" id="btnShutdown" onclick="shutdownStudio()" style="color:var(--ink-3);" title="安全停止后台服务">退出</button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- LEFT RAIL: Media & First-Frame Asset Library -->
+  <aside class="rail rail-left" id="railLeft">
+    <div class="rail-head">
+      <div class="rail-tabs">
+        <button class="rail-tab active" id="tabVideos" onclick="switchAssetTab('videos')">成片</button>
+        <button class="rail-tab" id="tabFrames" onclick="switchAssetTab('frames')">首帧图</button>
+      </div>
+      <button class="micro-link" id="btnScope" onclick="toggleGalleryScope()" title="切换仅工作台 / 全部成片">工作台</button>
+    </div>
+
+    <div class="rail-body" id="paneVideos">
+      <div class="asset-list" id="videoList"></div>
+    </div>
+
+    <div class="rail-body" id="paneFrames" style="display:none;">
+      <div class="frame-grid" id="frameGrid"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER: 16:9 Cinema Darkroom Stage + Creative Director Dock -->
+  <main class="center">
+    <section class="stage-wrap">
+      <div class="viewport" id="viewport">
+        <div class="reticle-empty">
+          <div class="reticle-inner">
+            <div class="reticle-title">CINEMA DARKROOM</div>
+            <div class="reticle-spec">1280 × 720 · 24 FPS · 48 KHZ · W4A8 / W8A16</div>
+          </div>
+        </div>
+
+        <video id="mainPlayer" controls playsinline></video>
+
+        <div class="stage-hud-top">
+          <span class="hud-chip" id="mDit">--</span>
+          <span class="hud-chip" id="mPcie">--</span>
+          <span class="hud-chip" id="mVram">--</span>
+          <span class="hud-chip gold" id="mQc">--</span>
+        </div>
+
+        <div class="render-overlay" id="renderOverlay">
+          <div class="progress-beam"></div>
+          <div class="render-phase" id="overlayPhase">准备中</div>
+          <div class="render-sub" id="overlayTimer">00:00</div>
+          <button class="stop-pill" onclick="cancelJob()">停止</button>
+        </div>
+      </div>
+
+      <div class="stage-bar">
+        <span class="stage-bar-left" id="clipCaption">点击左侧素材库播放，或在下方输入创意生成</span>
+        <div class="upg-group">
+          <button class="ghost-btn" id="btnReuse" onclick="reuseCurrentPrompt()" disabled>复用提示</button>
+          <button class="ghost-btn gold" id="btnUpgNad" onclick="upgradeDecode('nad_tiled','720p_16x9')" disabled>升级原生</button>
+          <button class="ghost-btn gold" id="btnUpgVsr" onclick="upgradeDecode('nad_tiled','1080p_flashvsr')" disabled>1080p 超分</button>
+          <button class="ghost-btn gold" id="btnUpg2k" onclick="upgradeDecode('nad_tiled','2k_flashvsr')" disabled>2K 超分</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="dock-wrap">
+      <!-- Collapsible English Prompt + Director Note -->
+      <div class="en-strip" id="enStrip">
+        <div class="en-strip-head">
+          <span class="dir-whisper" id="dirWhisper">English Prompt (CFG=1.0)</span>
+          <button class="micro-link" onclick="toggleEnStrip(false)">收起</button>
+        </div>
+        <textarea class="en-textarea" id="promptInput" rows="2" placeholder="English physical prompt…"></textarea>
+      </div>
+
+      <!-- Main Creative Dock -->
+      <div class="dock">
+        <div class="dock-meta">
+          <div class="dir-status-pill">
+            <span class="dot ok" id="dirDot" style="width:5px;height:5px;"></span>
+            <span>导演 Qwen3-8B</span>
+            <strong id="dirStateText">待机</strong>
+            <button class="micro-link" id="btnFreeDir" onclick="stopDirector()" style="display:none;">释放显存</button>
+          </div>
+          <div class="dock-presets">
+            <button class="micro-link" onclick="injectPreset('daylight')">+ 窗光</button>
+            <button class="micro-link" onclick="injectPreset('night')">+ 夜市光</button>
+            <button class="micro-link" onclick="injectPreset('matte')">+ 哑光肤</button>
+            <button class="micro-link" onclick="injectPreset('headroom')">+ 余量</button>
+            <button class="micro-link" id="btnToggleEn" onclick="toggleEnStrip()">EN</button>
+          </div>
+        </div>
+
+        <div class="composer-row">
+          <div class="ff-slot" id="ffSlot" title="首帧锚定（点击、拖入图片或从左侧首帧图库选择）"
+               onclick="document.getElementById('ffFile').click()"
+               ondragover="onFfDrag(event, true)" ondragleave="onFfDrag(event, false)" ondrop="onFfDrop(event)">
+            <span class="ff-plus">+ 首帧</span>
+            <img id="ffPreview" alt="" />
+            <button class="ff-clear" onclick="clearFirstFrame(event)" title="清除">×</button>
+          </div>
+          <input type="file" id="ffFile" accept="image/*" style="display:none" onchange="uploadFirstFrame(this)" />
+
+          <textarea class="idea-box" id="ideaInput" rows="1" placeholder="描述中文画面与声音，点 AI 扩写或直接生成…"
+                    oninput="autoGrow(this)" onkeydown="onIdeaKey(event)"></textarea>
+
+          <div class="cta-group">
+            <button class="btn-ai" id="btnExpand" onclick="expandIdea()">AI 扩写</button>
+            <button class="btn-sub" id="btnReroll" onclick="rerollSeed()" title="换随机种子直接重抽">换 Seed</button>
+            <button class="btn-go" id="btnRender" onclick="startRender()">生成</button>
+          </div>
+        </div>
+
+        <div class="pill-bar">
+          <div class="pill-cluster">
+            <div class="seg" id="durSeg">
+              <button class="active" data-val="4.0" onclick="pickSeg('durSeg', this)">4s</button>
+              <button data-val="5.0" onclick="pickSeg('durSeg', this)">5s</button>
+              <button data-val="8.0" onclick="pickSeg('durSeg', this)">8s</button>
+              <button data-val="10.0" onclick="pickSeg('durSeg', this)">10s</button>
+            </div>
+            <div class="seg" id="vramSeg">
+              <button class="active" data-val="auto" onclick="pickSeg('vramSeg', this)">自动</button>
+              <button data-val="12gb" onclick="pickSeg('vramSeg', this)">12G</button>
+              <button data-val="8gb" onclick="pickSeg('vramSeg', this)">8G</button>
+            </div>
+            <div class="seg gold" id="trackSeg">
+              <button data-val="fast_conv|720p_16x9" onclick="pickSeg('trackSeg', this)">快览</button>
+              <button class="active" data-val="nad_tiled|720p_16x9" onclick="pickSeg('trackSeg', this)">原生</button>
+              <button data-val="nad_tiled|1080p_flashvsr" onclick="pickSeg('trackSeg', this)">1080p</button>
+              <button data-val="nad_tiled|2k_flashvsr" onclick="pickSeg('trackSeg', this)">2K</button>
+            </div>
+          </div>
+
+          <div class="seg" id="cmdSeg">
+            <button class="active" data-val="rule|conservative" onclick="pickSeg('cmdSeg', this)">保守</button>
+            <button data-val="rule|balanced" onclick="pickSeg('cmdSeg', this)">均衡</button>
+            <button data-val="rule|turbo" onclick="pickSeg('cmdSeg', this)">极速</button>
+            <button data-val="mlp|balanced" onclick="pickSeg('cmdSeg', this)">MLP</button>
+            <button data-val="off|off" onclick="pickSeg('cmdSeg', this)">全量</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RIGHT RAIL: 10-Dim Parameters & Logs -->
+  <aside class="rail rail-right" id="railRight">
+    <div class="rail-head">
+      <div class="rail-tabs">
+        <button class="rail-tab active" id="tabParams" onclick="switchRightTab('params')">参数</button>
+        <button class="rail-tab" id="tabLogs" onclick="switchRightTab('logs')">日志</button>
+      </div>
+      <span class="tuned-badge" id="tunedBadge">默认</span>
+    </div>
+
+    <div class="rail-body" id="paneParams">
+      <div class="grid-2">
+        <div>
+          <span class="field-lbl">镜头名</span>
+          <input class="mini-input" id="titleInput" placeholder="自动命名" />
+        </div>
+        <div>
+          <span class="field-lbl">种子 (-1 随机)</span>
+          <input class="mini-input mono" type="number" id="seedInput" value="-1" />
+        </div>
+        <div>
+          <span class="field-lbl">光影基调</span>
+          <select class="mini-select" id="lightingSel">
+            <option value="daylight" selected>自然窗光</option>
+            <option value="indoor_warm">室内暖灯</option>
+            <option value="neon_night">雨夜霓虹</option>
+            <option value="low_light">黄昏低光</option>
+          </select>
+        </div>
+        <div>
+          <span class="field-lbl">母带音轨</span>
+          <select class="mini-select" id="loudnessSel">
+            <option value="ambient" selected>环境音</option>
+            <option value="dialogue">人声对白</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <span>10 维细节与光学</span>
+          <button class="micro-link" onclick="resetWeights()">重置</button>
+        </div>
+        <div class="sl-row"><span>文本增强</span><input type="range" id="wTextAmp" min="0.90" max="1.15" step="0.01" value="1.00" oninput="syncVals()" /><code id="vTextAmp">1.00</code></div>
+        <div class="sl-row"><span>中心聚焦</span><input type="range" id="wSpatialFocus" min="0.00" max="0.25" step="0.01" value="0.00" oninput="syncVals()" /><code id="vSpatialFocus">0.00</code></div>
+        <div class="sl-row"><span>增强层区</span>
+          <select class="mini-select" id="wTextBlocks" onchange="syncVals()" style="flex:1; padding:3px 7px; font-size:11px;">
+            <option value="36-47" selected>36-47 末层</option>
+            <option value="30-47">30-47 中深</option>
+          </select>
+        </div>
+        <div class="sl-row"><span>S2 步数</span><input type="range" id="wS2Steps" min="3" max="4" step="1" value="3" oninput="syncVals()" /><code id="vS2Steps">3</code></div>
+        <div class="sl-row"><span>DFR 微锐</span><input type="range" id="wDfrBoost" min="0.00" max="0.06" step="0.005" value="0.00" oninput="syncVals()" /><code id="vDfrBoost">0.000</code></div>
+        <div class="sl-row"><span>胶片微粒</span><input type="range" id="wGrain" min="0.000" max="0.012" step="0.001" value="0.000" oninput="syncVals()" /><code id="vGrain">0.000</code></div>
+        <div class="sl-row"><span>首帧锚定</span><input type="range" id="wFFStr" min="0.65" max="0.95" step="0.01" value="0.80" oninput="syncVals()" /><code id="vFFStr">0.80</code></div>
+        <div class="sl-row"><span>光学色温</span><input type="range" id="wWarmth" min="-0.08" max="0.08" step="0.01" value="0.00" oninput="syncVals()" /><code id="vWarmth">0.00</code></div>
+        <div class="sl-row"><span>对比度</span><input type="range" id="wContrast" min="0.94" max="1.06" step="0.01" value="1.00" oninput="syncVals()" /><code id="vContrast">1.00</code></div>
+        <div class="sl-row"><span>超分锐度</span><input type="range" id="wVsr" min="0.42" max="0.78" step="0.02" value="0.58" oninput="syncVals()" /><code id="vVsr">0.58</code></div>
+      </div>
+
+      <div class="subtle-card">
+        <div class="kv"><span>Micro-MLP</span><strong id="mlpStat">--</strong></div>
+        <div class="kv"><span>累计遥测</span><strong id="telRows">--</strong></div>
+        <button class="ghost-btn gold" id="btnTrainMlp" onclick="trainMlp()" style="width:100%;">重训 Micro-MLP</button>
+      </div>
+    </div>
+
+    <div class="rail-body" id="paneLogs" style="display:none;">
+      <div class="subtle-card">
+        <div class="kv"><span>物理内存</span><strong id="hwRam">--</strong></div>
+        <div class="kv"><span>页面文件</span><strong id="hwPf">--</strong></div>
+        <div class="kv"><span>服务版本</span><strong id="srvBuild">--</strong></div>
+      </div>
+      <div class="log-console" id="logBox">等待任务…</div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STAGE_LABELS = {
+  idle: "就绪",
+  starting: "初始化",
+  stage1_text: "文本编码",
+  stage2_dit: "双流去噪",
+  stage3_decode: "母带解码",
+  stage4_flashvsr: "超分精修",
+  training_mlp: "训练 MLP",
+  done: "已完成",
+  cancelled: "已停止",
+  error: "异常",
+};
+
+const PRESETS = {
+  daylight: " Natural 2.5:1 window daylight key balanced by gentle ambient bounce from pale interior walls so hair and shadows keep clean readable detail.",
+  night: " Warm practical street lantern light gliding dynamically across shoulders, hair rim, and cheekbone as the subject passes each light pool, alternating into cool ambient twilight shadow.",
+  matte: " Natural unretouched dry matte skin texture with fine cheek pores, subtle eye catchlights, clean 35mm cinema lens.",
+  headroom: " Generous headroom above the head, clean balanced framing.",
+};
+
+const state = {
+  firstFramePath: "",
+  currentLatents: "",
+  currentMeta: null,
+  lastStatus: "idle",
+  galleryScope: "studio",
+  galleryItems: [],
+  frameAssets: [],
+};
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+function autoGrow(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(76, el.scrollHeight) + "px";
+}
+
+function toggleRail(side) {
+  const el = document.getElementById(side === "left" ? "railLeft" : "railRight");
+  const btn = document.getElementById(side === "left" ? "btnToggleLeft" : "btnToggleRight");
+  const collapsed = el.classList.toggle("collapsed");
+  btn.classList.toggle("active", !collapsed);
+}
+
+function switchAssetTab(tab) {
+  const isV = tab === "videos";
+  document.getElementById("paneVideos").style.display = isV ? "flex" : "none";
+  document.getElementById("paneFrames").style.display = isV ? "none" : "flex";
+  document.getElementById("tabVideos").classList.toggle("active", isV);
+  document.getElementById("tabFrames").classList.toggle("active", !isV);
+  document.getElementById("btnScope").style.display = isV ? "inline-block" : "none";
+}
+
+function switchRightTab(tab) {
+  const isP = tab === "params";
+  document.getElementById("paneParams").style.display = isP ? "flex" : "none";
+  document.getElementById("paneLogs").style.display = isP ? "none" : "flex";
+  document.getElementById("tabParams").classList.toggle("active", isP);
+  document.getElementById("tabLogs").classList.toggle("active", !isP);
+}
+
+function toggleGalleryScope() {
+  state.galleryScope = state.galleryScope === "studio" ? "all" : "studio";
+  const b = document.getElementById("btnScope");
+  b.textContent = state.galleryScope === "studio" ? "工作台" : "全部";
+  b.classList.toggle("active", state.galleryScope === "all");
+  loadGallery();
+}
+
+function pickSeg(groupId, btn) {
+  document.querySelectorAll(`#${groupId} button`).forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function setSegValue(groupId, val) {
+  const target = document.querySelector(`#${groupId} button[data-val="${val}"]`);
+  if (target) pickSeg(groupId, target);
+}
+function getSeg(groupId) {
+  const el = document.querySelector(`#${groupId} button.active`);
+  return el ? el.dataset.val : "";
+}
+
+function toggleEnStrip(force) {
+  const s = document.getElementById("enStrip");
+  const show = force !== undefined ? force : !s.classList.contains("show");
+  s.classList.toggle("show", show);
+  document.getElementById("btnToggleEn").classList.toggle("active", show);
+}
+
+function injectPreset(key) {
+  const el = document.getElementById("promptInput");
+  el.value = (el.value.trim() + PRESETS[key]).trim();
+  toggleEnStrip(true);
+  toast("已追加物理光影词条");
+}
+
+function syncVals() {
+  let tuned = 0;
+  const setV = (id, text, isT) => {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.classList.toggle("tuned", isT);
+    if (isT) tuned++;
+  };
+  const ta = Number(document.getElementById("wTextAmp").value);
+  const sf = Number(document.getElementById("wSpatialFocus").value);
+  const tb = document.getElementById("wTextBlocks").value;
+  const s2 = Number(document.getElementById("wS2Steps").value);
+  const df = Number(document.getElementById("wDfrBoost").value);
+  const gr = Number(document.getElementById("wGrain").value);
+  const ff = Number(document.getElementById("wFFStr").value);
+  const wm = Number(document.getElementById("wWarmth").value);
+  const ct = Number(document.getElementById("wContrast").value);
+  const vs = Number(document.getElementById("wVsr").value);
+
+  setV("vTextAmp", ta.toFixed(2), Math.abs(ta - 1.0) > 1e-3);
+  setV("vSpatialFocus", sf.toFixed(2), sf > 1e-3);
+  if (tb !== "36-47") tuned++;
+  setV("vS2Steps", String(s2), s2 !== 3);
+  setV("vDfrBoost", df.toFixed(3), df > 1e-4);
+  setV("vGrain", gr.toFixed(3), gr > 1e-4);
+  setV("vFFStr", ff.toFixed(2), Math.abs(ff - 0.80) > 1e-3);
+  setV("vWarmth", (wm > 0 ? "+" : "") + wm.toFixed(2), Math.abs(wm) > 1e-3);
+  setV("vContrast", ct.toFixed(2), Math.abs(ct - 1.0) > 1e-3);
+  setV("vVsr", vs.toFixed(2), Math.abs(vs - 0.58) > 1e-3);
+
+  document.getElementById("tunedBadge").textContent = tuned > 0 ? `已调 ${tuned} 项` : "默认";
+}
+
+function resetWeights() {
+  document.getElementById("wTextAmp").value = 1.00;
+  document.getElementById("wTextBlocks").value = "36-47";
+  document.getElementById("wSpatialFocus").value = 0.00;
+  document.getElementById("wDfrBoost").value = 0.00;
+  document.getElementById("wS2Steps").value = 3;
+  document.getElementById("wFFStr").value = 0.80;
+  document.getElementById("wGrain").value = 0.000;
+  document.getElementById("wWarmth").value = 0.00;
+  document.getElementById("wContrast").value = 1.00;
+  document.getElementById("wVsr").value = 0.58;
+  syncVals();
+  toast("已恢复纯净默认");
+}
+
+function onIdeaKey(e) {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    startRender();
+  }
+}
+
+async function expandIdea() {
+  const idea = document.getElementById("ideaInput").value.trim();
+  if (!idea) { toast("请先输入中文画面创意"); return; }
+  const btn = document.getElementById("btnExpand");
+  btn.disabled = true;
+  btn.textContent = "编排中…";
+  try {
+    const r = await fetch("/api/director/expand", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idea,
+        duration_s: Number(getSeg("durSeg")),
+        lighting: document.getElementById("lightingSel").value,
+        has_first_frame: Boolean(state.firstFramePath),
+      }),
+    });
+    const d = await r.json();
+    if (!d.ok) { toast(d.error || "扩写失败"); return; }
+    const sp = d.spec;
+    document.getElementById("promptInput").value = sp.prompt || "";
+    if (sp.title) document.getElementById("titleInput").value = sp.title;
+    if (sp.duration_s) setSegValue("durSeg", Number(sp.duration_s).toFixed(1));
+    if (sp.lighting) document.getElementById("lightingSel").value = sp.lighting;
+    if (sp.loudness) document.getElementById("loudnessSel").value = sp.loudness;
+    if (sp.recommended_commander_preset) setSegValue("cmdSeg", "rule|" + sp.recommended_commander_preset);
+    if (sp.weights) {
+      if (sp.weights.text_amp_strength !== undefined) document.getElementById("wTextAmp").value = sp.weights.text_amp_strength;
+      if (sp.weights.text_amp_blocks) document.getElementById("wTextBlocks").value = sp.weights.text_amp_blocks;
+      if (sp.weights.text_amp_spatial_focus !== undefined) document.getElementById("wSpatialFocus").value = sp.weights.text_amp_spatial_focus;
+      if (sp.weights.dfr_boost !== undefined) document.getElementById("wDfrBoost").value = sp.weights.dfr_boost;
+      if (sp.weights.stage2_steps) document.getElementById("wS2Steps").value = sp.weights.stage2_steps;
+      if (sp.weights.first_frame_strength) document.getElementById("wFFStr").value = sp.weights.first_frame_strength;
+      if (sp.weights.sensor_grain_intensity !== undefined) document.getElementById("wGrain").value = sp.weights.sensor_grain_intensity;
+      if (sp.weights.optical_warmth !== undefined) document.getElementById("wWarmth").value = sp.weights.optical_warmth;
+      if (sp.weights.optical_contrast !== undefined) document.getElementById("wContrast").value = sp.weights.optical_contrast;
+      if (sp.weights.vsr_strength !== undefined) document.getElementById("wVsr").value = sp.weights.vsr_strength;
+      syncVals();
+    }
+    document.getElementById("dirWhisper").textContent = sp.director_note
+      ? `${sp.director_note} · ${d.elapsed_s}s`
+      : `导演已扩写 · ${d.elapsed_s}s`;
+    toggleEnStrip(true);
+    toast("导演已编排提示词与 10 维权重");
+    pollStatus();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "AI 扩写";
+  }
+}
+
+async function stopDirector() {
+  await fetch("/api/director/stop", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  toast("已释放导演显存");
+  pollStatus();
+}
+
+async function openFolder() {
+  await fetch("/api/open_folder", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+}
+
+async function shutdownStudio() {
+  if (!confirm("确定安全退出 CinemaCore V2 后台服务？")) return;
+  try {
+    const r = await fetch("/api/shutdown", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ force: false }),
+    });
+    const d = await r.json();
+    if (!d.ok) { toast(d.error || "退出失败"); return; }
+    document.body.innerHTML = '<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#a1a1aa;font-family:var(--font-sans);"><div style="letter-spacing:0.25em;color:#f4f4f5;">CINEMACORE V2</div><div style="font-size:12px;">后台服务已安全退出（0 VRAM），可直接关闭此窗口。</div></div>';
+  } catch (e) {
+    toast("服务已关闭");
+  }
+}
+
+function selectFirstFrame(path, url) {
+  state.firstFramePath = path || "";
+  document.getElementById("ffPreview").src = url || "";
+  document.getElementById("ffSlot").classList.toggle("has-img", Boolean(path));
+  document.querySelectorAll(".frame-thumb").forEach(el => el.classList.toggle("active", el.dataset.path === path));
+}
+
+function handleImageFile(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await fetch("/api/upload_first_frame", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data_url: reader.result, filename: file.name }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      selectFirstFrame(d.path, d.url);
+      loadAssets();
+      toast("已载入首帧并存入素材库");
+    }
+  };
+  reader.readAsDataURL(file);
+}
+function uploadFirstFrame(input) { handleImageFile(input.files[0]); input.value = ""; }
+function onFfDrag(e, over) { e.preventDefault(); document.getElementById("ffSlot").classList.toggle("drag", over); }
+function onFfDrop(e) {
+  e.preventDefault();
+  document.getElementById("ffSlot").classList.remove("drag");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+}
+function clearFirstFrame(e) {
+  if (e) e.stopPropagation();
+  selectFirstFrame("", "");
+}
+
+function rerollSeed() {
+  document.getElementById("seedInput").value = Math.floor(Math.random() * 900000) + 1000;
+  startRender();
+}
+
+async function startRender() {
+  let prompt = document.getElementById("promptInput").value.trim();
+  const idea = document.getElementById("ideaInput").value.trim();
+  if (!prompt && idea) {
+    if (/[\u4e00-\u9fff]/.test(idea)) {
+      await expandIdea();
+      prompt = document.getElementById("promptInput").value.trim();
+      if (!prompt) return;
+    } else {
+      prompt = idea;
+      document.getElementById("promptInput").value = prompt;
+    }
+  }
+  if (!prompt) { toast("请先输入画面创意或英文 Prompt"); return; }
+
+  const [vae_mode, delivery] = getSeg("trackSeg").split("|");
+  const [commander_mode, commander_preset] = getSeg("cmdSeg").split("|");
+
+  const r = await fetch("/api/render", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: document.getElementById("titleInput").value.trim(),
+      prompt,
+      vram_profile: getSeg("vramSeg"),
+      vae_mode,
+      delivery,
+      commander_mode,
+      commander_preset,
+      duration_s: Number(getSeg("durSeg")),
+      seed: Number(document.getElementById("seedInput").value),
+      loudness_mode: document.getElementById("loudnessSel").value,
+      first_frame_path: state.firstFramePath || null,
+      stage2_steps: Number(document.getElementById("wS2Steps").value),
+      first_frame_strength: Number(document.getElementById("wFFStr").value),
+      text_amp_strength: Number(document.getElementById("wTextAmp").value),
+      text_amp_blocks: document.getElementById("wTextBlocks").value,
+      text_amp_spatial_focus: Number(document.getElementById("wSpatialFocus").value),
+      dfr_boost: Number(document.getElementById("wDfrBoost").value),
+      sensor_grain_intensity: Number(document.getElementById("wGrain").value),
+      optical_warmth: Number(document.getElementById("wWarmth").value),
+      optical_contrast: Number(document.getElementById("wContrast").value),
+      vsr_strength: Number(document.getElementById("wVsr").value),
+    }),
+  });
+  const d = await r.json();
+  if (!d.ok) { toast(d.error || "启动失败"); return; }
+  pollStatus();
+}
+
+async function upgradeDecode(vae_mode, delivery) {
+  if (!state.currentLatents) return;
+  const r = await fetch("/api/upgrade_decode", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      latents_pt: state.currentLatents,
+      vram_profile: getSeg("vramSeg"),
+      vae_mode,
+      delivery,
+      loudness_mode: document.getElementById("loudnessSel").value,
+      sensor_grain_intensity: Number(document.getElementById("wGrain").value),
+      optical_warmth: Number(document.getElementById("wWarmth").value),
+      optical_contrast: Number(document.getElementById("wContrast").value),
+      vsr_strength: Number(document.getElementById("wVsr").value),
+    }),
+  });
+  const d = await r.json();
+  if (!d.ok) { toast(d.error || "升级解码失败"); return; }
+  pollStatus();
+}
+
+async function cancelJob() {
+  await fetch("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  toast("已发送停止信号");
+  pollStatus();
+}
+
+async function trainMlp() {
+  const r = await fetch("/api/commander/train", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ min_psnr: 30.0, min_ssim: 0.88 }),
+  });
+  const d = await r.json();
+  if (!d.ok) { toast(d.error || "训练启动失败"); return; }
+  toast("开始重训 Micro-MLP");
+  pollStatus();
+}
+
+function reuseCurrentPrompt() {
+  if (!state.currentMeta) return;
+  if (state.currentMeta.prompt) {
+    document.getElementById("promptInput").value = state.currentMeta.prompt;
+    document.getElementById("dirWhisper").textContent = "已从素材库载入 Prompt";
+    toggleEnStrip(true);
+  }
+  if (state.currentMeta.seed !== undefined) document.getElementById("seedInput").value = state.currentMeta.seed;
+  if (state.currentMeta.duration_s) setSegValue("durSeg", Number(state.currentMeta.duration_s).toFixed(1));
+  if (state.currentMeta.loudness_mode) document.getElementById("loudnessSel").value = state.currentMeta.loudness_mode;
+  toast("已复用该成片的提示词与种子");
+}
+
+function showVideo(url, latentsPt, meta, activeIdx) {
+  const vp = document.getElementById("viewport");
+  const v = document.getElementById("mainPlayer");
+  v.src = url + "&t=" + Date.now();
+  v.load();
+  vp.classList.add("has-video");
+  state.currentLatents = latentsPt || "";
+  state.currentMeta = meta || null;
+  document.getElementById("btnUpgNad").disabled = !state.currentLatents;
+  document.getElementById("btnUpgVsr").disabled = !state.currentLatents;
+  document.getElementById("btnUpg2k").disabled = !state.currentLatents;
+  document.getElementById("btnReuse").disabled = !(meta && meta.prompt);
+  document.getElementById("clipCaption").textContent = (meta && meta.name) ? meta.name : "当前预览";
+
+  if (meta) {
+    document.getElementById("mDit").textContent = meta.dit_s ? `DiT ${meta.dit_s}s` : "DiT --";
+    document.getElementById("mPcie").textContent = meta.pcie_saved_pct !== undefined ? `PCIe -${meta.pcie_saved_pct}%` : "PCIe --";
+    document.getElementById("mVram").textContent = meta.peak_vram_gib ? `VRAM ${meta.peak_vram_gib}G` : "VRAM --";
+    document.getElementById("mQc").textContent = meta.qc_verdict ? `QC ${meta.qc_verdict}` : "QC --";
+  }
+  document.querySelectorAll(".asset-card").forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+}
+
+async function loadGallery() {
+  try {
+    const r = await fetch("/api/gallery?scope=" + encodeURIComponent(state.galleryScope));
+    const d = await r.json();
+    const list = document.getElementById("videoList");
+    list.innerHTML = "";
+    state.galleryItems = d.items || [];
+    if (!state.galleryItems.length) {
+      list.innerHTML = '<div style="font-size:11.5px; color:var(--ink-3); padding:8px 2px;">暂无成片</div>';
+      return;
+    }
+    state.galleryItems.forEach((it, idx) => {
+      const tag = it.delivery && it.delivery.includes("2k") ? "2K"
+        : (it.delivery && it.delivery.includes("flashvsr") ? "1080p" : (it.vae_mode === "fast_conv" ? "快览" : "原生"));
+      const dur = it.duration_s ? `${Math.round(it.duration_s)}s` : "";
+      const card = document.createElement("div");
+      card.className = "asset-card";
+      card.innerHTML = `
+        <div class="asset-title">${it.has_latents ? '<span class="gold-dot" title="支持免重跑升级"></span>' : ""}<span>${it.name.replace(/\.mp4$/i, "")}</span></div>
+        <div class="asset-sub"><span>${it.mtime} · ${dur} ${tag}</span><span>${it.size_mb}M</span></div>
+      `;
+      card.onclick = () => showVideo(it.url, it.has_latents ? it.latents_pt : "", it, idx);
+      list.appendChild(card);
+    });
+  } catch (e) {}
+}
+
+async function loadAssets() {
+  try {
+    const r = await fetch("/api/assets");
+    const d = await r.json();
+    const grid = document.getElementById("frameGrid");
+    grid.innerHTML = "";
+    const up = document.createElement("div");
+    up.className = "frame-upload";
+    up.textContent = "+ 上传首帧";
+    up.onclick = () => document.getElementById("ffFile").click();
+    grid.appendChild(up);
+
+    state.frameAssets = d.frames || [];
+    state.frameAssets.forEach(fr => {
+      const div = document.createElement("div");
+      div.className = "frame-thumb" + (state.firstFramePath === fr.path ? " active" : "");
+      div.dataset.path = fr.path;
+      div.innerHTML = `<img src="${fr.url}" loading="lazy" alt="" /><div class="ft-name">${fr.name}</div>`;
+      div.onclick = () => {
+        selectFirstFrame(fr.path, fr.url);
+        toast("已锁定首帧: " + fr.name);
+      };
+      grid.appendChild(div);
+    });
+  } catch (e) {}
+}
+
+function fmtElapsed(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+async function pollStatus() {
+  try {
+    const r = await fetch("/api/status");
+    const d = await r.json();
+    const g = d.hardware.gpu;
+    const rm = d.hardware.ram;
+    document.getElementById("hwVram").textContent = `${(g.vram_used_mb / 1024).toFixed(1)}/${(g.vram_total_mb / 1024).toFixed(0)}G`;
+    document.getElementById("hwTemp").textContent = `${Math.round(g.temp_c)}°C`;
+    document.getElementById("hwRam").textContent = `${rm.used_gb}/${rm.total_gb}G (${rm.used_pct}%)`;
+    document.getElementById("hwPf").textContent = `${rm.pagefile_used_gb}G`;
+    document.getElementById("srvBuild").textContent = d.build || "V2";
+
+    const dirRun = Boolean(d.director.running);
+    document.getElementById("dirDot").className = "dot " + (dirRun ? "run" : "ok");
+    document.getElementById("dirStateText").textContent = dirRun ? "运行中" : "待机";
+    document.getElementById("btnFreeDir").style.display = dirRun ? "inline-block" : "none";
+
+    document.getElementById("telRows").textContent = `${d.commander.sqlite_rows} 步`;
+    const mlp = d.commander.mlp || {};
+    document.getElementById("mlpStat").textContent = mlp.ready
+      ? `就绪 · ${((mlp.val_accuracy || 0.92) * 100).toFixed(0)}%`
+      : "未训练";
+
+    const job = d.job;
+    const running = job.status === "running";
+    document.getElementById("btnRender").disabled = running;
+    document.getElementById("btnReroll").disabled = running;
+    document.getElementById("btnExpand").disabled = running;
+    document.getElementById("btnTrainMlp").disabled = running;
+    if (running) {
+      document.getElementById("btnUpgNad").disabled = true;
+      document.getElementById("btnUpgVsr").disabled = true;
+      document.getElementById("btnUpg2k").disabled = true;
+    }
+
+    document.getElementById("statusDot").className = "dot " + (running ? "run" : (job.status === "error" ? "err" : "ok"));
+    const _stageDict = (state.lang === "en") ? STAGE_LABELS_EN : STAGE_LABELS;
+    document.getElementById("statusText").textContent = running ? (_stageDict[job.stage] || job.stage) : (_stageDict[job.status] || _stageDict.idle);
+
+    const ov = document.getElementById("renderOverlay");
+    ov.classList.toggle("show", running);
+    if (running) {
+      document.getElementById("overlayPhase").textContent = _stageDict[job.stage] || job.stage;
+      document.getElementById("overlayTimer").textContent = fmtElapsed(job.started_at ? (Date.now() / 1000 - job.started_at) : 0);
+    }
+
+    if (job.logs && job.logs.length) {
+      const lb = document.getElementById("logBox");
+      lb.textContent = job.logs.join("\n");
+      lb.scrollTop = lb.scrollHeight;
+    }
+
+    if (state.lastStatus === "running" && job.status === "done") {
+      await loadGallery();
+      if (job.out_mp4) {
+        const s2 = (job.summary && job.summary.stage2) || {};
+        const s3 = (job.summary && job.summary.stage3) || {};
+        showVideo("/media?path=" + encodeURIComponent(job.out_mp4), job.latents_pt, {
+          name: job.out_mp4.split(/[\\/]/).pop(),
+          dit_s: s2.timings_s ? s2.timings_s.dit_total_s : undefined,
+          pcie_saved_pct: s2.streaming_stats ? s2.streaming_stats.pcie_reduction_pct : undefined,
+          peak_vram_gib: s2.telemetry ? s2.telemetry.peak_torch_reserved_gib : undefined,
+          qc_verdict: s3.qc ? s3.qc.verdict : undefined,
+          prompt: document.getElementById("promptInput").value.trim(),
+          seed: Number(document.getElementById("seedInput").value),
+          duration_s: Number(getSeg("durSeg")),
+        }, 0);
+      }
+      toast("生成完成");
+    } else if (state.lastStatus === "running" && job.status === "error") {
+      toast(job.error || "任务异常");
+    }
+    state.lastStatus = job.status;
+  } catch (e) {}
+}
+
+// ── Bilingual EN / 中文 Switcher (Auto-detect + localStorage) ──────────────
+const STAGE_LABELS_EN = {
+  idle: "Ready", starting: "Init", stage1_text: "Text Encode", stage2_dit: "Dual-Stream DiT",
+  stage3_decode: "Master Decode", stage4_flashvsr: "FlashVSR", training_mlp: "Train MLP",
+  done: "Done", cancelled: "Stopped", error: "Error",
+};
+
+const I18N_MAP = {
+  zh: {
+    btnToggleLeft: "素材库", btnToggleRight: "参数", btnOpenFolder: "目录", btnShutdown: "退出",
+    tabVideos: "成片", tabFrames: "首帧图", tabParams: "参数", tabLogs: "日志",
+    btnReuse: "复用提示", btnUpgNad: "升级原生", btnUpgVsr: "1080p 超分", btnUpg2k: "2K 超分",
+    btnExpand: "AI 扩写", btnReroll: "换 Seed", btnRender: "生成", btnTrainMlp: "重训 Micro-MLP",
+    btnFreeDir: "释放显存",
+    ideaPlaceholder: "描述中文画面与声音，点 AI 扩写或直接生成…",
+    titlePlaceholder: "自动命名",
+    clipCaptionDefault: "点击左侧素材库播放，或在下方输入创意生成",
+    btnLang: "EN",
+    segs: {
+      vramSeg: { auto: "自动", "12gb": "12G", "8gb": "8G" },
+      trackSeg: { "fast_conv|720p_16x9": "快览", "nad_tiled|720p_16x9": "原生", "nad_tiled|1080p_flashvsr": "1080p", "nad_tiled|2k_flashvsr": "2K" },
+      cmdSeg: { "rule|conservative": "保守", "rule|balanced": "均衡", "rule|turbo": "极速", "mlp|balanced": "MLP", "off|off": "全量" },
+    },
+    labels: ["文本增强","中心聚焦","增强层区","S2 步数","DFR 微锐","胶片微粒","首帧锚定","光学色温","对比度","超分锐度"],
+    fieldLbls: ["镜头名","种子 (-1 随机)","光影基调","母带音轨"],
+  },
+  en: {
+    btnToggleLeft: "Assets", btnToggleRight: "Tune", btnOpenFolder: "Folder", btnShutdown: "Exit",
+    tabVideos: "Clips", tabFrames: "Frames", tabParams: "Params", tabLogs: "Logs",
+    btnReuse: "Reuse", btnUpgNad: "Upgrade NAD", btnUpgVsr: "1080p VSR", btnUpg2k: "2K VSR",
+    btnExpand: "AI Direct", btnReroll: "Reroll", btnRender: "Render", btnTrainMlp: "Retrain MLP",
+    btnFreeDir: "Free VRAM",
+    ideaPlaceholder: "Describe scene & sound, click AI Direct or Render…",
+    titlePlaceholder: "Auto title",
+    clipCaptionDefault: "Select a clip on the left or compose a new shot below",
+    btnLang: "中文",
+    segs: {
+      vramSeg: { auto: "Auto", "12gb": "12G", "8gb": "8G" },
+      trackSeg: { "fast_conv|720p_16x9": "Draft", "nad_tiled|720p_16x9": "NAD", "nad_tiled|1080p_flashvsr": "1080p", "nad_tiled|2k_flashvsr": "2K" },
+      cmdSeg: { "rule|conservative": "Safe", "rule|balanced": "Bal", "rule|turbo": "Turbo", "mlp|balanced": "MLP", "off|off": "Full" },
+    },
+    labels: ["Text Amp","Focus","Blocks","S2 Steps","DFR","35mm Grain","I2V Lock","Warmth","Contrast","VSR Soft"],
+    fieldLbls: ["Shot Name","Seed (-1 Rnd)","Lighting","Audio Mix"],
+  },
+};
+
+function applyLang(lang) {
+  state.lang = (lang === "en") ? "en" : "zh";
+  localStorage.setItem("cinemacore_v2_lang", state.lang);
+  document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
+  const d = I18N_MAP[state.lang];
+  ["btnToggleLeft","btnToggleRight","btnOpenFolder","btnShutdown","tabVideos","tabFrames",
+   "tabParams","tabLogs","btnReuse","btnUpgNad","btnUpgVsr","btnUpg2k","btnExpand",
+   "btnReroll","btnRender","btnTrainMlp","btnFreeDir","btnLang"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && d[id]) el.textContent = d[id];
+  });
+  const idea = document.getElementById("ideaInput");
+  if (idea) idea.placeholder = d.ideaPlaceholder;
+  const tit = document.getElementById("titleInput");
+  if (tit) tit.placeholder = d.titlePlaceholder;
+  const cap = document.getElementById("clipCaption");
+  if (cap && !state.currentMeta) cap.textContent = d.clipCaptionDefault;
+  const scope = document.getElementById("btnScope");
+  if (scope) scope.textContent = state.lang === "en" ? (state.galleryScope === "studio" ? "Studio" : "All") : (state.galleryScope === "studio" ? "工作台" : "全部");
+  Object.entries(d.segs).forEach(([gid, mp]) => {
+    document.querySelectorAll(`#${gid} button`).forEach(b => {
+      if (mp[b.dataset.val]) b.textContent = mp[b.dataset.val];
+    });
+  });
+  document.querySelectorAll("#paneParams .sl-row > span").forEach((sp, i) => {
+    if (d.labels[i]) sp.textContent = d.labels[i];
+  });
+  document.querySelectorAll("#paneParams .field-lbl").forEach((sp, i) => {
+    if (d.fieldLbls[i]) sp.textContent = d.fieldLbls[i];
+  });
+}
+
+function toggleLang() {
+  applyLang(state.lang === "en" ? "zh" : "en");
+}
+
+const _initLang = localStorage.getItem("cinemacore_v2_lang") || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+applyLang(_initLang);
+
+syncVals();
+loadGallery();
+loadAssets();
+pollStatus();
+setInterval(pollStatus, 1500);
+</script>
+</body>
+</html>

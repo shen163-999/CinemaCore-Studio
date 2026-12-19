@@ -67,7 +67,7 @@ def _run(cmd: List[str], *, env: Dict[str, str], dry_run: bool) -> None:
 
 
 def main(argv: List[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="CinemaCore Studio v1.3 One-Click Virtual Environment & Deployment Setup")
+    ap = argparse.ArgumentParser(description="CinemaCore Studio v2.0 Dynamic One-Click Virtual Environment & Deployment Setup")
     ap.add_argument("--strategy", choices=["quality", "balanced", "speed"], default="balanced")
     ap.add_argument("--interactive", action="store_true", help="Interactively choose quality / balanced / speed")
     ap.add_argument("--mode", choices=["convert_int8", "direct_w4a8"], default="convert_int8")
@@ -83,7 +83,7 @@ def main(argv: List[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     print("============================================================")
-    print(" CinemaCore Studio v1.3 — Self-Adapting Auto Setup")
+    print(" CinemaCore Studio v2.0 Dynamic — Self-Adapting Auto Setup")
     print("============================================================")
 
     probe = probe_hardware(REPO_ROOT)
